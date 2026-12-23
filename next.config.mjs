@@ -1,0 +1,13 @@
+/** @type {import('next').NextConfig} */
+export default {
+  poweredByHeader: false,
+  serverExternalPackages: ['pg'],
+  async redirects() { return [{ source: '/ghola', destination: '/', permanent: false }]; },
+  async headers() {
+    return [{ source: '/(.*)', headers: [
+      { key: 'X-Frame-Options', value: 'DENY' },
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    ] }, ...['embed', 'engine'].map((f) => ({ source: `/ghola/${f}.js`, headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] }))]; // หน้าเว็บอื่นโหลดตัวฝังได้
+  },
+};
