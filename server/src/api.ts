@@ -6,6 +6,7 @@ import { claude, S, L, O, HTTP, SAY, type Job } from './claude.ts';
 import { Err, tx, agent, agents, saveAgent, sets, rowsOf, brain, allScopes, ms, type Pool, type Row, type User } from './store.ts';
 import { start, step, stop } from './train.ts';
 import { runCode } from './sandbox.ts';
+import { getSetup, putSetup, freeName } from './setup.ts';
 import type { Agent, Code } from './core.ts';
 import type { Env } from './ai.ts';
 
@@ -31,7 +32,7 @@ async function putProfile(c: C) {
 }
 async function wipe({ db, u, b }: C) {
   if (b.confirm !== 'ลบข้อมูล') throw new Err(400, 'confirm', 'พิมพ์คำว่า ลบข้อมูล ให้ตรง');
-  await tx(db, async (c) => { for (const t of ['qs_reactions', 'qs_public_agents', 'qs_public_datasets', 'qs_agents', 'qs_datasets', 'qs_profiles']) await c.query(`delete from ${t} where account_id = $1`, [u.id]); }); return ok({ ok: true });
+  await tx(db, async (c) => { for (const t of ['qs_reactions', 'qs_public_agents', 'qs_public_datasets', 'qs_agents', 'qs_datasets', 'qs_profiles', 'qs_setup']) await c.query(`delete from ${t} where account_id = $1`, [u.id]); }); return ok({ ok: true });
 }
 
 /* ---------- agent ---------- */
@@ -183,6 +184,8 @@ const grant = (sc: string[], a: Agent) => { const now = allScopes(a); return sc.
 /* ---------- เส้นทาง ---------- */
 const R: [string, RegExp, (c: C) => Promise<Res>][] = [
   ['GET', /^boot$/, boot], ['PUT', /^profile$/, putProfile], ['DELETE', /^profile$/, wipe],
+  ['GET', /^setup$/, async (c) => ok({ setup: await getSetup(c.db, c.u.id) })], ['PUT', /^setup$/, async (c) => ok({ setup: await putSetup(c.db, c.u, c.b) })],
+  ['GET', /^setup\/free$/, async (c) => { await freeName(c.db, c.u.id, c.q.get('username')); return ok({ free: true }); }],
   ['PUT', /^agents\/[^/]+$/, async (c) => ok(await saveAgent(c.db, c.u.id, id(c.p[1]), c.b.agent, big(c.b.ver)))], ['DELETE', /^agents\/[^/]+$/, delAgent],
   ['GET', /^agents\/[^/]+\/knowledge$/, getKnow], ['POST', /^agents\/[^/]+\/knowledge$/, addKnow], ['DELETE', /^agents\/[^/]+\/knowledge$/, delKnow],
   ['POST', /^agents\/[^/]+\/keys$/, addKey], ['DELETE', /^agents\/[^/]+\/keys\/[^/]+$/, delKey],

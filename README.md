@@ -11,7 +11,7 @@
 ```bash
 npm install
 createdb ghola_dev
-psql ghola_dev -f server/sql/001_core.sql -f server/sql/002_runtime_role.sql
+psql ghola_dev -f server/sql/001_core.sql -f server/sql/002_runtime_role.sql -f server/sql/003_setup.sql
 psql ghola_dev -c "create role ghola_web login; grant ghola_app to ghola_web"
 cp .env.example .env.local     # ใส่ GHOLA_DATABASE_URL และ GHOLA_SECRET
 npm run dev                    # http://localhost:3000

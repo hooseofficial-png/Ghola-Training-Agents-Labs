@@ -1,12 +1,14 @@
 // บัญชีของ GHOLA: เข้าสู่ระบบ สมัคร ลืมรหัส ยืนยันอีเมล และออก · ฐาน GHOLA เท่านั้น
 import { after } from 'next/server';
-import { reply, safe, fromSelf, gholaDb, gholaEnv, gholaMail, gholaIn, gholaOut, gholaUser, gholaSite } from '@/lib/ghola';
+import { reply, safe, fromSelf, gholaDb, gholaEnv, gholaMail, gholaIn, gholaOut, gholaUser, gholaMe, gholaSite } from '@/lib/ghola';
 import { ipOf } from '@/lib/origin';
 import { signUp, passIn, limit, mint, verifyBy, resetBy, findUser, okEmail } from '@/server/src/account';
 import { Err } from '@/server/src/store';
+import { getSetup } from '@/server/src/setup';
 import { sendMail, mailReady } from '@/server/src/mail';
-const mail = (req: Request, to: string, kind: 'verify' | 'reset', t: string) => sendMail(gholaMail(), kind === 'verify' ? { to, subject: 'ยืนยันอีเมลของคุณกับ GHOLA', lines: ['กดปุ่มด้านล่างเพื่อยืนยันอีเมล', 'ลิงก์นี้ใช้ได้ 24 ชั่วโมง'], button: 'ยืนยันอีเมล', url: gholaSite(req) + '/#verify=' + t } : { to, subject: 'ตั้งรหัสผ่าน GHOLA ใหม่', lines: ['มีคำขอตั้งรหัสผ่านใหม่ให้บัญชีนี้', 'ลิงก์นี้ใช้ได้ 30 นาที และใช้ได้ครั้งเดียว'], button: 'ตั้งรหัสผ่านใหม่', url: gholaSite(req) + '/#reset=' + t });
-export const GET = () => safe(async () => { const s = (await gholaDb().query('select signup_open from qs_settings')).rows[0]; return reply({ signup: s.signup_open, google: !!(process.env.OAUTH_GHOLA_ID && process.env.OAUTH_GHOLA_SECRET), mail: mailReady(gholaMail()) }); });
+const mail = (req: Request, to: string, kind: 'verify' | 'reset', t: string) => sendMail(gholaMail(), kind === 'verify' ? { to, subject: 'ยืนยันอีเมลของคุณกับ GHOLA', lines: ['กดปุ่มด้านล่างเพื่อยืนยันอีเมล', 'ลิงก์นี้ใช้ได้ 24 ชั่วโมง'], button: 'ยืนยันอีเมล', url: gholaSite(req) + '/labs#verify=' + t } : { to, subject: 'ตั้งรหัสผ่าน GHOLA ใหม่', lines: ['มีคำขอตั้งรหัสผ่านใหม่ให้บัญชีนี้', 'ลิงก์นี้ใช้ได้ 30 นาที และใช้ได้ครั้งเดียว'], button: 'ตั้งรหัสผ่านใหม่', url: gholaSite(req) + '/labs#reset=' + t });
+// หน้าเว็บถามครั้งเดียว: เปิดรับสมัครไหม ปุ่มไหนใช้ได้ และเข้าสู่ระบบอยู่หรือไม่
+export const GET = () => safe(async () => { const u = await gholaMe(), me = u && await getSetup(gholaDb(), u.id), s = (await gholaDb().query('select signup_open from qs_settings')).rows[0]; return reply({ signup: s.signup_open, google: !!(process.env.OAUTH_GHOLA_ID && process.env.OAUTH_GHOLA_SECRET), mail: mailReady(gholaMail()), signed: !!u, setup: !!me, face: me?.face ?? '' }); });
 export const POST = (req: Request) => safe(async () => {
   await fromSelf(req); const b: any = await req.json().catch(() => ({})) ?? {}, db = gholaDb(), env = gholaEnv(), ip = ipOf(req.headers), email = String(b.email ?? '').trim();
   switch (b.do) {
