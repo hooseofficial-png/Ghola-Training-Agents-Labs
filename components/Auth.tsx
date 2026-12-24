@@ -76,7 +76,7 @@ function Shell({ show, title, sub, children }: { show: string; title: string; su
           {children}
         </div>
       </main>
-      <div style={{ flex: '1 1 420px', minWidth: '0', position: 'relative', minHeight: '360px', overflow: 'hidden' }}>
+      <div style={{ flex: '1 1 420px', minWidth: '0', position: 'relative', minHeight: '490px', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', inset: '0' }}>
           <Shelf show={show} />
         </div>
