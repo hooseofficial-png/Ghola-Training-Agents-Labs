@@ -95,7 +95,7 @@ export default class Landing extends View {
       [72, 82],
     ];
     const tiles = (narrow === null ? [] : narrow ? T.filter((t) => t[10]) : T).map(([x, y, s, a, r, o, bg, who, pose, face], i) => {
-      const k = narrow ? 0.68 : 1,
+      const k = narrow ? 0.5 : 0.62,
         [px, py] = narrow ? phone[i] : [x, y];
       return {
         x: px + '%',
@@ -152,7 +152,7 @@ export default class Landing extends View {
     const v = this.view();
     return (
       <div ref={v.box} style={{ color: '#17171a', background: '#f7f6f3', width: '100%', overflow: 'hidden' }}>
-        <section style={{ position: 'relative', overflow: 'hidden', minHeight: '860px', display: 'flex', flexDirection: 'column' }}>
+        <section style={{ position: 'relative', overflow: 'hidden', minHeight: '660px', display: 'flex', flexDirection: 'column' }}>
           {v.tiles.map((t, i) => (
             <Fragment key={i}>
               <div
@@ -194,15 +194,15 @@ export default class Landing extends View {
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '36px',
-              padding: '40px 16px 96px',
+              gap: '22px',
+              padding: '32px 16px 88px',
               textAlign: 'center',
             }}
           >
             <h1
               style={{
                 margin: '0',
-                fontSize: 'clamp(42px, 6.3vw, 92px)',
+                fontSize: 'clamp(34px, 4.4vw, 58px)',
                 fontWeight: '600',
                 letterSpacing: '-0.055em',
                 lineHeight: '1.06',
@@ -254,9 +254,9 @@ export default class Landing extends View {
               onSubmit={v.stop}
               style={{
                 boxSizing: 'border-box',
-                width: 'min(720px, 100%)',
-                padding: '9px',
-                borderRadius: '999px',
+                width: 'min(560px, 100%)',
+                padding: '6px',
+                borderRadius: '10px',
                 background: '#efeeea',
                 border: '1px solid #dfddd7',
                 display: 'flex',
@@ -272,9 +272,9 @@ export default class Landing extends View {
                   alignItems: 'center',
                   gap: 'clamp(8px, 1vw, 14px)',
                   background: '#ffffff',
-                  borderRadius: '999px',
-                  padding: '0 clamp(16px, 2vw, 26px)',
-                  minHeight: '70px',
+                  borderRadius: '10px',
+                  padding: '0 14px',
+                  minHeight: '44px',
                 }}
               >
                 <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" shapeRendering="crispEdges" style={{ flex: 'none' }}>
@@ -295,7 +295,7 @@ export default class Landing extends View {
                     border: '0',
                     outlineOffset: '8px',
                     background: 'none',
-                    fontSize: 'clamp(16px, 1.5vw, 21px)',
+                    fontSize: '15px',
                     color: '#17171a',
                   }}
                 />
@@ -307,8 +307,8 @@ export default class Landing extends View {
                 title="Try another look"
                 style={{
                   flex: 'none',
-                  width: '70px',
-                  height: '70px',
+                  width: '44px',
+                  height: '44px',
                   borderRadius: '50%',
                   border: '0',
                   background: '#ffffff',
@@ -337,7 +337,7 @@ export default class Landing extends View {
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderRadius: '999px',
+                borderRadius: '10px',
                 background: '#17171a',
                 color: '#ffffff',
                 fontWeight: '600',
@@ -345,9 +345,9 @@ export default class Landing extends View {
                 border: '0',
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
-                minHeight: '64px',
-                padding: '0 34px',
-                fontSize: '18px',
+                minHeight: '42px',
+                padding: '0 20px',
+                fontSize: '15px',
               }}
             >
               Create an agent for free
@@ -374,12 +374,12 @@ export default class Landing extends View {
             </svg>
           </a>
         </section>
-        <section id="how" style={{ background: '#ffffff', padding: 'clamp(64px, 8vw, 120px) clamp(16px, 5vw, 72px)' }}>
-          <div style={{ maxWidth: '1240px', margin: '0 auto', display: 'grid', gap: '56px' }}>
+        <section id="how" style={{ background: '#ffffff', padding: 'clamp(48px, 5vw, 72px) clamp(16px, 5vw, 56px)' }}>
+          <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'grid', gap: '32px' }}>
             <h2
               style={{
                 margin: '0',
-                fontSize: 'clamp(34px, 4.4vw, 60px)',
+                fontSize: 'clamp(24px, 2.8vw, 36px)',
                 fontWeight: '600',
                 letterSpacing: '-0.045em',
                 lineHeight: '1.04',
@@ -395,29 +395,29 @@ export default class Landing extends View {
                 margin: '0',
                 padding: '0',
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))',
-                gap: '40px 28px',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))',
+                gap: '28px 20px',
               }}
             >
               <li style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 <div
                   style={{
                     background: '#dfe0ff',
-                    borderRadius: '24px',
-                    height: '280px',
+                    borderRadius: '14px',
+                    height: '190px',
                     overflow: 'hidden',
                     display: 'flex',
                     alignItems: 'flex-end',
                     justifyContent: 'center',
                   }}
                 >
-                  <Agent who="blank" w="230px" />
+                  <Agent who="blank" w="160px" />
                 </div>
-                <h3 style={{ margin: '0', fontSize: '24px', fontWeight: '600', letterSpacing: '-0.02em' }}>Give it a face</h3>
+                <h3 style={{ margin: '0', fontSize: '17px', fontWeight: '600', letterSpacing: '-0.02em' }}>Give it a face</h3>
                 <p
                   style={{
                     margin: '-8px 0 0',
-                    fontSize: '17px',
+                    fontSize: '14px',
                     lineHeight: '1.5',
                     color: '#55555e',
                     maxWidth: '34ch',
@@ -431,21 +431,21 @@ export default class Landing extends View {
                 <div
                   style={{
                     background: '#efe4fd',
-                    borderRadius: '24px',
-                    height: '280px',
+                    borderRadius: '14px',
+                    height: '190px',
                     overflow: 'hidden',
                     display: 'flex',
                     alignItems: 'flex-end',
                     justifyContent: 'center',
                   }}
                 >
-                  <Agent who="scholar" w="230px" pose="write" />
+                  <Agent who="scholar" w="160px" pose="write" />
                 </div>
-                <h3 style={{ margin: '0', fontSize: '24px', fontWeight: '600', letterSpacing: '-0.02em' }}>Teach it your work</h3>
+                <h3 style={{ margin: '0', fontSize: '17px', fontWeight: '600', letterSpacing: '-0.02em' }}>Teach it your work</h3>
                 <p
                   style={{
                     margin: '-8px 0 0',
-                    fontSize: '17px',
+                    fontSize: '14px',
                     lineHeight: '1.5',
                     color: '#55555e',
                     maxWidth: '34ch',
@@ -459,21 +459,21 @@ export default class Landing extends View {
                 <div
                   style={{
                     background: '#fff3c4',
-                    borderRadius: '24px',
-                    height: '280px',
+                    borderRadius: '14px',
+                    height: '190px',
                     overflow: 'hidden',
                     display: 'flex',
                     alignItems: 'flex-end',
                     justifyContent: 'center',
                   }}
                 >
-                  <Agent who="host" w="230px" pose="cheer" />
+                  <Agent who="host" w="160px" pose="cheer" />
                 </div>
-                <h3 style={{ margin: '0', fontSize: '24px', fontWeight: '600', letterSpacing: '-0.02em' }}>Put it to work</h3>
+                <h3 style={{ margin: '0', fontSize: '17px', fontWeight: '600', letterSpacing: '-0.02em' }}>Put it to work</h3>
                 <p
                   style={{
                     margin: '-8px 0 0',
-                    fontSize: '17px',
+                    fontSize: '14px',
                     lineHeight: '1.5',
                     color: '#55555e',
                     maxWidth: '34ch',
@@ -487,12 +487,12 @@ export default class Landing extends View {
           </div>
         </section>
         <section style={{ background: '#ffdde1', padding: '0 clamp(16px, 5vw, 72px)' }}>
-          <div style={{ maxWidth: '1240px', margin: '0 auto', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '24px 64px' }}>
-            <div style={{ flex: '1 1 380px', minWidth: '0', padding: '72px 0', display: 'grid', gap: '24px', justifyItems: 'start' }}>
+          <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px 40px' }}>
+            <div style={{ flex: '1 1 380px', minWidth: '0', padding: '48px 0', display: 'grid', gap: '24px', justifyItems: 'start' }}>
               <h2
                 style={{
                   margin: '0',
-                  fontSize: 'clamp(34px, 4.4vw, 60px)',
+                  fontSize: 'clamp(24px, 2.8vw, 36px)',
                   fontWeight: '600',
                   letterSpacing: '-0.045em',
                   lineHeight: '1.04',
@@ -501,7 +501,7 @@ export default class Landing extends View {
               >
                 Every ability has a switch
               </h2>
-              <p style={{ margin: '0', fontSize: '19px', lineHeight: '1.5', maxWidth: '40ch', textWrap: 'pretty' }}>
+              <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.5', maxWidth: '40ch', textWrap: 'pretty' }}>
                 Turn on what an agent may do: answer, summarise, check documents, or stand guard on your page. What you leave off, it can’t
                 do.
               </p>
@@ -511,13 +511,13 @@ export default class Landing extends View {
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  minHeight: '52px',
-                  padding: '0 28px',
-                  borderRadius: '999px',
+                  minHeight: '38px',
+                  padding: '0 16px',
+                  borderRadius: '10px',
                   background: '#17171a',
                   color: '#ffffff',
                   fontWeight: '600',
-                  fontSize: '16px',
+                  fontSize: '14px',
                   textDecoration: 'none',
                   border: '0',
                   cursor: 'pointer',
@@ -537,17 +537,17 @@ export default class Landing extends View {
                 alignItems: 'flex-end',
               }}
             >
-              <Agent who="guard" w="min(420px, 78vw)" pose="alert" face="shout" />
+              <Agent who="guard" w="min(280px, 70vw)" pose="alert" face="shout" />
             </div>
           </div>
         </section>
-        <section style={{ background: '#ffffff', padding: 'clamp(64px, 8vw, 120px) clamp(16px, 5vw, 72px)' }}>
-          <div style={{ maxWidth: '1240px', margin: '0 auto', display: 'grid', gap: '48px' }}>
+        <section style={{ background: '#ffffff', padding: 'clamp(48px, 5vw, 72px) clamp(16px, 5vw, 56px)' }}>
+          <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'grid', gap: '48px' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', alignItems: 'flex-end', justifyContent: 'space-between' }}>
               <h2
                 style={{
                   margin: '0',
-                  fontSize: 'clamp(34px, 4.4vw, 60px)',
+                  fontSize: 'clamp(24px, 2.8vw, 36px)',
                   fontWeight: '600',
                   letterSpacing: '-0.045em',
                   lineHeight: '1.04',
@@ -563,13 +563,13 @@ export default class Landing extends View {
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  minHeight: '52px',
-                  padding: '0 28px',
-                  borderRadius: '999px',
+                  minHeight: '38px',
+                  padding: '0 16px',
+                  borderRadius: '10px',
                   background: '#17171a',
                   color: '#ffffff',
                   fontWeight: '600',
-                  fontSize: '16px',
+                  fontSize: '14px',
                   textDecoration: 'none',
                   border: '0',
                   cursor: 'pointer',
@@ -579,7 +579,7 @@ export default class Landing extends View {
                 Open Community
               </Link>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))', gap: '32px 24px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: '20px 16px' }}>
               {v.picks.map((p, i) => (
                 <Fragment key={i}>
                   <Link href="/community" style={{ textDecoration: 'none', color: '#17171a', display: 'grid', gap: '14px' }}>
@@ -588,17 +588,17 @@ export default class Landing extends View {
                         display: 'flex',
                         justifyContent: 'center',
                         alignItems: 'flex-end',
-                        height: '220px',
-                        borderRadius: '16px',
+                        height: '148px',
+                        borderRadius: '12px',
                         overflow: 'hidden',
                         background: p.bg,
                       }}
                     >
-                      <Agent who={p.who} w="180px" />
+                      <Agent who={p.who} w="118px" />
                     </span>
                     <span style={{ display: 'grid', gap: '2px' }}>
-                      <strong style={{ fontSize: '19px', fontWeight: '600' }}>{p.name}</strong>
-                      <span style={{ color: '#55555e', fontSize: '16px' }}>{p.job}</span>
+                      <strong style={{ fontSize: '15px', fontWeight: '600' }}>{p.name}</strong>
+                      <span style={{ color: '#55555e', fontSize: '14px' }}>{p.job}</span>
                     </span>
                   </Link>
                 </Fragment>
@@ -609,10 +609,10 @@ export default class Landing extends View {
         <section
           style={{
             background: '#8fd8ff',
-            padding: 'clamp(64px, 7vw, 100px) 16px 0',
+            padding: 'clamp(44px, 5vw, 64px) 16px 0',
             textAlign: 'center',
             display: 'grid',
-            gap: '32px',
+            gap: '20px',
             justifyItems: 'center',
           }}
         >
@@ -623,7 +623,7 @@ export default class Landing extends View {
               letterSpacing: '-0.045em',
               lineHeight: '1.04',
               textWrap: 'balance',
-              fontSize: 'clamp(40px, 6vw, 84px)',
+              fontSize: 'clamp(28px, 3.6vw, 48px)',
             }}
           >
             Meet your first agent
@@ -634,7 +634,7 @@ export default class Landing extends View {
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              borderRadius: '999px',
+              borderRadius: '10px',
               background: '#17171a',
               color: '#ffffff',
               fontWeight: '600',
@@ -642,27 +642,27 @@ export default class Landing extends View {
               border: '0',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
-              minHeight: '64px',
-              padding: '0 34px',
-              fontSize: '18px',
+              minHeight: '42px',
+              padding: '0 20px',
+              fontSize: '15px',
             }}
           >
             Create an agent for free
           </Link>
           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', marginTop: '16px', maxWidth: '100%' }}>
-            <Agent who="guard" w="clamp(84px, 13vw, 190px)" pose="idle" />
-            <Agent who="scholar" w="clamp(84px, 13vw, 190px)" pose="write" />
-            <Agent who="host" w="clamp(84px, 13vw, 190px)" pose="cheer" />
-            <Agent who="leonardo" w="clamp(84px, 13vw, 190px)" pose="idle" />
-            <Agent who="reporter" w="clamp(84px, 13vw, 190px)" pose="cheer" flip />
-            <Agent who="sweeper" w="clamp(84px, 13vw, 190px)" pose="walk" flip />
+            <Agent who="guard" w="clamp(64px, 9vw, 120px)" pose="idle" />
+            <Agent who="scholar" w="clamp(64px, 9vw, 120px)" pose="write" />
+            <Agent who="host" w="clamp(64px, 9vw, 120px)" pose="cheer" />
+            <Agent who="leonardo" w="clamp(64px, 9vw, 120px)" pose="idle" />
+            <Agent who="reporter" w="clamp(64px, 9vw, 120px)" pose="cheer" flip />
+            <Agent who="sweeper" w="clamp(64px, 9vw, 120px)" pose="walk" flip />
           </div>
         </section>
         <footer
           style={{
             background: '#17171a',
             color: '#ffffff',
-            padding: '36px clamp(16px, 5vw, 72px)',
+            padding: '24px clamp(16px, 5vw, 56px)',
             display: 'flex',
             flexWrap: 'wrap',
             gap: '16px 32px',
@@ -675,13 +675,13 @@ export default class Landing extends View {
               alignItems: 'center',
               gap: '12px',
               fontWeight: '700',
-              fontSize: '20px',
+              fontSize: '16px',
               letterSpacing: '-0.03em',
               marginRight: 'auto',
             }}
           >
-            <span style={{ width: '32px', height: '32px', borderRadius: '9px', background: '#0000ff', display: 'block', flex: 'none' }}>
-              <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" shapeRendering="crispEdges">
+            <span style={{ width: '26px', height: '26px', borderRadius: '8px', background: '#0000ff', display: 'block', flex: 'none' }}>
+              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" shapeRendering="crispEdges">
                 <path fill="#fff" d="M6 8h4v4H6zM14 8h4v4h-4z" />
                 <path fill="#000" d="M7 9h2v2H7zM15 9h2v2h-2zM6 14h12v2H6zM7 16h10v1H7zM9 17h6v2H9z" />
               </svg>

@@ -58,16 +58,16 @@ export default class MyAgents extends View {
           style={{
             boxSizing: 'border-box',
             width: '100%',
-            maxWidth: '1440px',
+            maxWidth: '1080px',
             margin: '0 auto',
-            padding: '40px clamp(16px, 3vw, 40px) 96px',
+            padding: '28px clamp(16px, 3vw, 32px) 64px',
             display: 'grid',
-            gap: '40px',
+            gap: '24px',
           }}
         >
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', alignItems: 'flex-end', justifyContent: 'space-between' }}>
             <h1
-              style={{ margin: '0', fontSize: 'clamp(40px, 5.4vw, 76px)', fontWeight: '600', letterSpacing: '-0.05em', lineHeight: '1.04' }}
+              style={{ margin: '0', fontSize: 'clamp(24px, 2.4vw, 30px)', fontWeight: '600', letterSpacing: '-0.05em', lineHeight: '1.04' }}
             >
               My agents
             </h1>
@@ -77,13 +77,13 @@ export default class MyAgents extends View {
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                minHeight: '52px',
-                padding: '0 28px',
-                borderRadius: '999px',
+                minHeight: '38px',
+                padding: '0 16px',
+                borderRadius: '10px',
                 background: '#17171a',
                 color: '#ffffff',
                 fontWeight: '600',
-                fontSize: '16px',
+                fontSize: '14px',
                 textDecoration: 'none',
                 border: '0',
                 cursor: 'pointer',
@@ -101,14 +101,14 @@ export default class MyAgents extends View {
                   onClick={o.pick}
                   aria-pressed={o.on}
                   style={{
-                    minHeight: '44px',
-                    padding: '0 18px',
-                    borderRadius: '999px',
+                    minHeight: '34px',
+                    padding: '0 13px',
+                    borderRadius: '10px',
                     border: '0',
                     background: o.bg,
                     color: o.ink,
                     fontWeight: '500',
-                    fontSize: '16px',
+                    fontSize: '14px',
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
                   }}
@@ -118,14 +118,14 @@ export default class MyAgents extends View {
               </Fragment>
             ))}
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(270px, 100%), 1fr))', gap: '36px 24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(200px, 100%), 1fr))', gap: '20px 16px' }}>
             {v.list.map((a, i) => (
               <Fragment key={i}>
-                <article style={{ display: 'grid', gap: '14px', alignContent: 'start' }}>
+                <article className="card" style={{ display: 'grid', gap: '10px', alignContent: 'start' }}>
                   <div
                     style={{
-                      height: '230px',
-                      borderRadius: '16px',
+                      height: '148px',
+                      borderRadius: '12px',
                       overflow: 'hidden',
                       background: a.bg,
                       display: 'flex',
@@ -133,15 +133,15 @@ export default class MyAgents extends View {
                       alignItems: 'flex-end',
                     }}
                   >
-                    <Agent who={a.who} look={a.look} pose={a.pose} w="184px" />
+                    <Agent who={a.who} look={a.look} pose={a.pose} w="118px" />
                   </div>
                   <div style={{ display: 'grid', gap: '4px' }}>
-                    <h2 style={{ margin: '0', fontSize: '20px', fontWeight: '600', letterSpacing: '-0.02em' }}>{a.name}</h2>
-                    <p className="two-lines" style={{ margin: '0', fontSize: '16px', color: '#55555e', lineHeight: '1.4' }}>
+                    <h2 style={{ margin: '0', fontSize: '16px', fontWeight: '600', letterSpacing: '-0.02em' }}>{a.name}</h2>
+                    <p className="two-lines" style={{ margin: '0', fontSize: '14px', color: '#55555e', lineHeight: '1.4' }}>
                       {a.job}
                     </p>
                     <p
-                      style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '15px', fontWeight: '500' }}
+                      style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: '500' }}
                     >
                       <span style={{ width: '10px', height: '10px', background: a.dot }}></span>
                       {a.st}
@@ -155,9 +155,9 @@ export default class MyAgents extends View {
                 <a
                   href={LAB}
                   style={{
-                    height: '230px',
-                    borderRadius: '16px',
-                    border: '2px dashed #b9b9c2',
+                    minHeight: '220px',
+                    borderRadius: '14px',
+                    border: '1px dashed #c9c9d1',
                     boxSizing: 'border-box',
                     textDecoration: 'none',
                     background: 'none',
@@ -166,12 +166,12 @@ export default class MyAgents extends View {
                     placeItems: 'center',
                     alignContent: 'center',
                     gap: '14px',
-                    fontSize: '17px',
+                    fontSize: '14px',
                     fontWeight: '600',
                     color: '#17171a',
                   }}
                 >
-                  <svg viewBox="0 0 6 6" width="36" height="36" aria-hidden="true" shapeRendering="crispEdges">
+                  <svg viewBox="0 0 6 6" width="20" height="20" aria-hidden="true" shapeRendering="crispEdges">
                     <path fill="#17171a" d="M2 0h2v2h2v2H4v2H2V4H0V2h2z" />
                   </svg>
                   New agent

@@ -91,17 +91,17 @@ export default class Ability extends View {
           style={{
             boxSizing: 'border-box',
             width: '100%',
-            maxWidth: '1440px',
+            maxWidth: '1080px',
             margin: '0 auto',
-            padding: '40px clamp(16px, 3vw, 40px) 96px',
+            padding: '28px clamp(16px, 3vw, 32px) 64px',
             display: 'grid',
-            gap: '40px',
+            gap: '24px',
             paddingBottom: '48px',
           }}
         >
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', alignItems: 'flex-end', justifyContent: 'space-between' }}>
             <h1
-              style={{ margin: '0', fontSize: 'clamp(40px, 5.4vw, 76px)', fontWeight: '600', letterSpacing: '-0.05em', lineHeight: '1.04' }}
+              style={{ margin: '0', fontSize: 'clamp(24px, 2.4vw, 30px)', fontWeight: '600', letterSpacing: '-0.05em', lineHeight: '1.04' }}
             >
               Ability
             </h1>
@@ -113,14 +113,14 @@ export default class Ability extends View {
                     onClick={o.pick}
                     aria-pressed={o.on}
                     style={{
-                      minHeight: '44px',
-                      padding: '0 18px',
-                      borderRadius: '999px',
+                      minHeight: '34px',
+                      padding: '0 13px',
+                      borderRadius: '10px',
                       border: '0',
                       background: o.bg,
                       color: o.ink,
                       fontWeight: '500',
-                      fontSize: '16px',
+                      fontSize: '14px',
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
                     }}
@@ -131,7 +131,7 @@ export default class Ability extends View {
               ))}
             </div>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap-reverse', gap: '32px 48px', alignItems: 'stretch' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap-reverse', gap: '20px 32px', alignItems: 'stretch' }}>
             <ul style={{ flex: '1 1 380px', minWidth: '0', listStyle: 'none', margin: '0', padding: '0', alignSelf: 'flex-end' }}>
               {v.list.map((a, i) => (
                 <Fragment key={i}>
@@ -144,17 +144,17 @@ export default class Ability extends View {
                         width: '100%',
                         textAlign: 'left',
                         border: '0',
-                        borderRadius: '18px',
+                        borderRadius: '10px',
                         background: a.bg,
                         color: '#17171a',
-                        padding: '14px 20px',
+                        padding: '10px 14px',
                         cursor: 'pointer',
                         display: 'grid',
                         gap: '2px',
                       }}
                     >
-                      <span style={{ fontSize: '24px', fontWeight: '600', letterSpacing: '-0.03em' }}>{a.t}</span>
-                      <span style={{ fontSize: '16px', color: '#4b4b53', lineHeight: '1.4' }}>{a.d}</span>
+                      <span style={{ fontSize: '17px', fontWeight: '600', letterSpacing: '-0.03em' }}>{a.t}</span>
+                      <span style={{ fontSize: '14px', color: '#4b4b53', lineHeight: '1.4' }}>{a.d}</span>
                     </button>
                   </li>
                 </Fragment>
@@ -165,8 +165,8 @@ export default class Ability extends View {
               style={{
                 flex: '1.3 1 420px',
                 minWidth: '0',
-                minHeight: '600px',
-                borderRadius: '28px',
+                minHeight: '420px',
+                borderRadius: '16px',
                 background: v.now.tint,
                 overflow: 'hidden',
                 display: 'flex',
@@ -182,8 +182,8 @@ export default class Ability extends View {
                   margin: '36px 24px 0',
                   maxWidth: 'min(420px, calc(100% - 60px))',
                   background: '#ffffff',
-                  padding: '18px 24px',
-                  fontSize: '20px',
+                  padding: '12px 16px',
+                  fontSize: '16px',
                   fontWeight: '500',
                   lineHeight: '1.35',
                   textAlign: 'center',
@@ -192,7 +192,7 @@ export default class Ability extends View {
               >
                 {v.now.say}
               </p>
-              <Agent who={v.now.who} pose={v.now.pose} face={v.now.face} w="min(440px, 78vw)" />
+              <Agent who={v.now.who} pose={v.now.pose} face={v.now.face} w="min(300px, 70vw)" />
             </div>
           </div>
         </main>

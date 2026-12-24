@@ -32,7 +32,8 @@ export default class Nav extends View {
   }
 
   render() {
-    const v = this.view();
+    const v = this.view(),
+      at = this.props.at || '';
     return (
       <header
         style={{
@@ -41,16 +42,17 @@ export default class Nav extends View {
           zIndex: '5',
           boxSizing: 'border-box',
           width: '100%',
-          padding: '20px clamp(16px, 3vw, 40px)',
+          padding: '12px clamp(16px, 3vw, 32px)',
+          borderBottom: at === '' ? 'none' : '1px solid #ececf0',
           display: 'flex',
           alignItems: 'center',
           gap: '16px',
         }}
       >
-        <div className="nav-lead" style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
+        <div className="nav-lead" style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
           <Link href="/" aria-label="GHOLA home" style={{ display: 'block', lineHeight: '0' }}>
-            <span style={{ width: '32px', height: '32px', borderRadius: '9px', background: '#0000ff', display: 'block', flex: 'none' }}>
-              <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" shapeRendering="crispEdges">
+            <span style={{ width: '26px', height: '26px', borderRadius: '8px', background: '#0000ff', display: 'block', flex: 'none' }}>
+              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" shapeRendering="crispEdges">
                 <path fill="#fff" d="M6 8h4v4H6zM14 8h4v4h-4z" />
                 <path fill="#000" d="M7 9h2v2H7zM15 9h2v2h-2zM6 14h12v2H6zM7 16h10v1H7zM9 17h6v2H9z" />
               </svg>
@@ -65,9 +67,9 @@ export default class Nav extends View {
                   aria-current={l.cur}
                   style={{
                     textDecoration: 'none',
-                    fontSize: '16px',
+                    fontSize: '14px',
                     fontWeight: '500',
-                    minHeight: '44px',
+                    minHeight: '34px',
                     display: 'inline-flex',
                     alignItems: 'center',
                     whiteSpace: 'nowrap',
@@ -84,7 +86,7 @@ export default class Nav extends View {
         <Link
           href="/"
           className={v.signed ? undefined : 'nav-word'}
-          style={{ fontSize: '22px', fontWeight: '700', letterSpacing: '-0.03em', textDecoration: 'none', color: '#17171a' }}
+          style={{ fontSize: '17px', fontWeight: '700', letterSpacing: '-0.03em', textDecoration: 'none', color: '#17171a' }}
         >
           GHOLA
         </Link>
@@ -98,15 +100,15 @@ export default class Nav extends View {
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  borderRadius: '999px',
+                  borderRadius: '10px',
                   fontWeight: '600',
-                  fontSize: '16px',
+                  fontSize: '14px',
                   textDecoration: 'none',
                   border: '0',
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
-                  minHeight: '48px',
-                  padding: '0 clamp(16px, 1.7vw, 24px)',
+                  minHeight: '36px',
+                  padding: '0 14px',
                   background: '#ffffff',
                   color: '#17171a',
                   boxShadow: 'inset 0 0 0 1.5px #17171a',
@@ -120,17 +122,17 @@ export default class Nav extends View {
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  borderRadius: '999px',
+                  borderRadius: '10px',
                   background: '#17171a',
                   color: '#ffffff',
                   fontWeight: '600',
-                  fontSize: '16px',
+                  fontSize: '14px',
                   textDecoration: 'none',
                   border: '0',
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
-                  minHeight: '48px',
-                  padding: '0 clamp(16px, 1.7vw, 24px)',
+                  minHeight: '36px',
+                  padding: '0 14px',
                 }}
               >
                 Sign up
@@ -142,9 +144,9 @@ export default class Nav extends View {
               <a href="/labs#account" aria-label="Your account">
                 <span
                   style={{
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: '14px',
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '10px',
                     background: '#fff3c4',
                     overflow: 'hidden',
                     display: 'block',
@@ -161,7 +163,7 @@ export default class Nav extends View {
             onClick={v.toggle}
             aria-expanded={v.open}
             aria-label="Menu"
-            style={{ width: '44px', height: '44px', border: '0', background: 'none', padding: '10px', cursor: 'pointer' }}
+            style={{ width: '34px', height: '34px', border: '0', background: 'none', padding: '10px', cursor: 'pointer' }}
           >
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" stroke="#17171a" strokeWidth="2">
               <path d="M3 8h18M3 16h18" />
@@ -179,7 +181,7 @@ export default class Nav extends View {
                 right: '12px',
                 top: '84px',
                 background: '#ffffff',
-                borderRadius: '24px',
+                borderRadius: '14px',
                 padding: '12px 24px',
                 boxShadow: '0 16px 48px rgba(23,23,26,.16)',
               }}
@@ -194,8 +196,8 @@ export default class Nav extends View {
                       display: 'inline-flex',
                       alignItems: 'center',
                       whiteSpace: 'nowrap',
-                      minHeight: '52px',
-                      fontSize: '18px',
+                      minHeight: '38px',
+                      fontSize: '15px',
                       color: '#17171a',
                     }}
                   >

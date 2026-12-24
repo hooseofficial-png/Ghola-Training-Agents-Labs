@@ -204,17 +204,17 @@ export default class Onboarding extends View {
             boxSizing: 'border-box',
             flex: '1 1 460px',
             minWidth: '0',
-            minHeight: '760px',
+            minHeight: '640px',
             padding: '24px clamp(16px, 3vw, 40px) 32px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '32px',
+            gap: '20px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', minHeight: '44px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', minHeight: '34px' }}>
             <Link href="/" aria-label="GHOLA home" style={{ display: 'block', lineHeight: '0' }}>
-              <span style={{ width: '32px', height: '32px', borderRadius: '9px', background: '#0000ff', display: 'block', flex: 'none' }}>
-                <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" shapeRendering="crispEdges">
+              <span style={{ width: '26px', height: '26px', borderRadius: '8px', background: '#0000ff', display: 'block', flex: 'none' }}>
+                <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" shapeRendering="crispEdges">
                   <path fill="#fff" d="M6 8h4v4H6zM14 8h4v4h-4z" />
                   <path fill="#000" d="M7 9h2v2H7zM15 9h2v2h-2zM6 14h12v2H6zM7 16h10v1H7zM9 17h6v2H9z" />
                 </svg>
@@ -232,15 +232,15 @@ export default class Onboarding extends View {
               </>
             )}
           </div>
-          <div style={{ width: 'min(520px, 100%)', margin: 'auto', display: 'grid', gap: '32px' }}>
+          <div style={{ width: 'min(440px, 100%)', margin: 'auto', display: 'grid', gap: '20px' }}>
             {v.s1 && (
               <>
-                <section style={{ display: 'grid', gap: '28px' }}>
+                <section style={{ display: 'grid', gap: '18px' }}>
                   <div style={{ display: 'grid', gap: '10px' }}>
                     <h1
                       style={{
                         margin: '0',
-                        fontSize: 'clamp(32px, 3.4vw, 46px)',
+                        fontSize: 'clamp(24px, 2.2vw, 28px)',
                         fontWeight: '600',
                         letterSpacing: '-0.045em',
                         lineHeight: '1.06',
@@ -249,13 +249,13 @@ export default class Onboarding extends View {
                     >
                       What should we call you?
                     </h1>
-                    <p style={{ margin: '0', fontSize: '18px', lineHeight: '1.45', color: '#55555e', textWrap: 'pretty' }}>
+                    <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.45', color: '#55555e', textWrap: 'pretty' }}>
                       Your agents will use this name when they talk to you.
                     </p>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: '16px' }}>
                     <div style={{ display: 'grid', gap: '8px' }}>
-                      <label htmlFor="ob-first" style={{ fontSize: '16px', fontWeight: '600' }}>
+                      <label htmlFor="ob-first" style={{ fontSize: '14px', fontWeight: '600' }}>
                         First name
                       </label>
                       <input
@@ -268,18 +268,18 @@ export default class Onboarding extends View {
                         style={{
                           boxSizing: 'border-box',
                           width: '100%',
-                          minHeight: '64px',
-                          borderRadius: '20px',
+                          minHeight: '42px',
+                          borderRadius: '10px',
                           border: '1px solid #d9d8d3',
                           background: '#ffffff',
-                          padding: '0 22px',
-                          fontSize: '18px',
+                          padding: '0 13px',
+                          fontSize: '15px',
                           color: '#17171a',
                         }}
                       />
                     </div>
                     <div style={{ display: 'grid', gap: '8px' }}>
-                      <label htmlFor="ob-last" style={{ fontSize: '16px', fontWeight: '600' }}>
+                      <label htmlFor="ob-last" style={{ fontSize: '14px', fontWeight: '600' }}>
                         Last name <span style={{ fontWeight: '400', color: '#6a6a73' }}>(optional)</span>
                       </label>
                       <input
@@ -292,12 +292,12 @@ export default class Onboarding extends View {
                         style={{
                           boxSizing: 'border-box',
                           width: '100%',
-                          minHeight: '64px',
-                          borderRadius: '20px',
+                          minHeight: '42px',
+                          borderRadius: '10px',
                           border: '1px solid #d9d8d3',
                           background: '#ffffff',
-                          padding: '0 22px',
-                          fontSize: '18px',
+                          padding: '0 13px',
+                          fontSize: '15px',
                           color: '#17171a',
                         }}
                       />
@@ -308,12 +308,12 @@ export default class Onboarding extends View {
             )}
             {v.s2 && (
               <>
-                <section style={{ display: 'grid', gap: '28px' }}>
+                <section style={{ display: 'grid', gap: '18px' }}>
                   <div style={{ display: 'grid', gap: '10px' }}>
                     <h1
                       style={{
                         margin: '0',
-                        fontSize: 'clamp(32px, 3.4vw, 46px)',
+                        fontSize: 'clamp(24px, 2.2vw, 28px)',
                         fontWeight: '600',
                         letterSpacing: '-0.045em',
                         lineHeight: '1.06',
@@ -322,12 +322,12 @@ export default class Onboarding extends View {
                     >
                       A little about you
                     </h1>
-                    <p style={{ margin: '0', fontSize: '18px', lineHeight: '1.45', color: '#55555e', textWrap: 'pretty' }}>
+                    <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.45', color: '#55555e', textWrap: 'pretty' }}>
                       This helps us set the right tone. Leave out anything you’d rather not share.
                     </p>
                   </div>
                   <fieldset style={{ border: '0', margin: '0', padding: '0', minWidth: '0' }}>
-                    <legend style={{ padding: '0', marginBottom: '12px', fontSize: '16px', fontWeight: '600' }}>
+                    <legend style={{ padding: '0', marginBottom: '12px', fontSize: '14px', fontWeight: '600' }}>
                       Your age <span style={{ fontWeight: '400', color: '#6a6a73' }}>(optional)</span>
                     </legend>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
@@ -338,13 +338,13 @@ export default class Onboarding extends View {
                             onClick={o.pick}
                             aria-pressed={o.on}
                             style={{
-                              minHeight: '48px',
-                              padding: '0 20px',
-                              borderRadius: '999px',
+                              minHeight: '36px',
+                              padding: '0 13px',
+                              borderRadius: '10px',
                               border: `1px solid ${o.line}`,
                               background: o.bg,
                               color: o.ink,
-                              fontSize: '16px',
+                              fontSize: '14px',
                               fontWeight: '500',
                               cursor: 'pointer',
                             }}
@@ -356,7 +356,7 @@ export default class Onboarding extends View {
                     </div>
                   </fieldset>
                   <fieldset style={{ border: '0', margin: '0', padding: '0', minWidth: '0' }}>
-                    <legend style={{ padding: '0', marginBottom: '12px', fontSize: '16px', fontWeight: '600' }}>
+                    <legend style={{ padding: '0', marginBottom: '12px', fontSize: '14px', fontWeight: '600' }}>
                       Your gender <span style={{ fontWeight: '400', color: '#6a6a73' }}>(optional)</span>
                     </legend>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
@@ -367,13 +367,13 @@ export default class Onboarding extends View {
                             onClick={o.pick}
                             aria-pressed={o.on}
                             style={{
-                              minHeight: '48px',
-                              padding: '0 20px',
-                              borderRadius: '999px',
+                              minHeight: '36px',
+                              padding: '0 13px',
+                              borderRadius: '10px',
                               border: `1px solid ${o.line}`,
                               background: o.bg,
                               color: o.ink,
-                              fontSize: '16px',
+                              fontSize: '14px',
                               fontWeight: '500',
                               cursor: 'pointer',
                             }}
@@ -389,12 +389,12 @@ export default class Onboarding extends View {
             )}
             {v.s3 && (
               <>
-                <section style={{ display: 'grid', gap: '28px' }}>
+                <section style={{ display: 'grid', gap: '18px' }}>
                   <div style={{ display: 'grid', gap: '10px' }}>
                     <h1
                       style={{
                         margin: '0',
-                        fontSize: 'clamp(32px, 3.4vw, 46px)',
+                        fontSize: 'clamp(24px, 2.2vw, 28px)',
                         fontWeight: '600',
                         letterSpacing: '-0.045em',
                         lineHeight: '1.06',
@@ -403,18 +403,18 @@ export default class Onboarding extends View {
                     >
                       Choose your username
                     </h1>
-                    <p style={{ margin: '0', fontSize: '18px', lineHeight: '1.45', color: '#55555e', textWrap: 'pretty' }}>
+                    <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.45', color: '#55555e', textWrap: 'pretty' }}>
                       This is how the community finds you and your agents.
                     </p>
                   </div>
                   <div style={{ display: 'grid', gap: '8px' }}>
-                    <label htmlFor="ob-user" style={{ fontSize: '16px', fontWeight: '600' }}>
+                    <label htmlFor="ob-user" style={{ fontSize: '14px', fontWeight: '600' }}>
                       Username
                     </label>
                     <div style={{ position: 'relative' }}>
                       <span
                         aria-hidden="true"
-                        style={{ position: 'absolute', left: '22px', top: '20px', fontSize: '18px', color: '#6a6a73' }}
+                        style={{ position: 'absolute', left: '14px', top: '10px', fontSize: '15px', color: '#6a6a73' }}
                       >
                         @
                       </span>
@@ -428,21 +428,21 @@ export default class Onboarding extends View {
                         style={{
                           boxSizing: 'border-box',
                           width: '100%',
-                          minHeight: '64px',
-                          borderRadius: '20px',
+                          minHeight: '42px',
+                          borderRadius: '10px',
                           border: '1px solid #d9d8d3',
                           background: '#ffffff',
-                          padding: '0 22px',
-                          fontSize: '18px',
+                          padding: '0 13px',
+                          fontSize: '15px',
                           color: '#17171a',
-                          paddingLeft: '44px',
+                          paddingLeft: '34px',
                         }}
                       />
                     </div>
-                    <p style={{ margin: '0', fontSize: '15px', color: v.userInk }}>{v.userNote}</p>
+                    <p style={{ margin: '0', fontSize: '13px', color: v.userInk }}>{v.userNote}</p>
                   </div>
                   <fieldset style={{ border: '0', margin: '0', padding: '0', minWidth: '0' }}>
-                    <legend style={{ padding: '0', marginBottom: '12px', fontSize: '16px', fontWeight: '600' }}>Your character</legend>
+                    <legend style={{ padding: '0', marginBottom: '12px', fontSize: '14px', fontWeight: '600' }}>Your character</legend>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '12px' }}>
                       {v.faces.map((f, i) => (
                         <Fragment key={i}>
@@ -452,9 +452,9 @@ export default class Onboarding extends View {
                             aria-pressed={f.on}
                             aria-label={f.t}
                             style={{
-                              height: '112px',
+                              height: '82px',
                               padding: '0',
-                              borderRadius: '20px',
+                              borderRadius: '10px',
                               border: `3px solid ${f.line}`,
                               background: f.bg,
                               overflow: 'hidden',
@@ -464,7 +464,7 @@ export default class Onboarding extends View {
                               cursor: 'pointer',
                             }}
                           >
-                            <Agent who={f.who} w="96px" />
+                            <Agent who={f.who} w="70px" />
                           </button>
                         </Fragment>
                       ))}
@@ -475,12 +475,12 @@ export default class Onboarding extends View {
             )}
             {v.s4 && (
               <>
-                <section style={{ display: 'grid', gap: '28px' }}>
+                <section style={{ display: 'grid', gap: '18px' }}>
                   <div style={{ display: 'grid', gap: '10px' }}>
                     <h1
                       style={{
                         margin: '0',
-                        fontSize: 'clamp(32px, 3.4vw, 46px)',
+                        fontSize: 'clamp(24px, 2.2vw, 28px)',
                         fontWeight: '600',
                         letterSpacing: '-0.045em',
                         lineHeight: '1.06',
@@ -489,12 +489,12 @@ export default class Onboarding extends View {
                     >
                       Set up your workspace
                     </h1>
-                    <p style={{ margin: '0', fontSize: '18px', lineHeight: '1.45', color: '#55555e', textWrap: 'pretty' }}>
+                    <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.45', color: '#55555e', textWrap: 'pretty' }}>
                       The home for your agents, their training and your team.
                     </p>
                   </div>
                   <div style={{ display: 'grid', gap: '8px' }}>
-                    <label htmlFor="ob-ws" style={{ fontSize: '16px', fontWeight: '600' }}>
+                    <label htmlFor="ob-ws" style={{ fontSize: '14px', fontWeight: '600' }}>
                       Workspace name
                     </label>
                     <input
@@ -507,18 +507,18 @@ export default class Onboarding extends View {
                       style={{
                         boxSizing: 'border-box',
                         width: '100%',
-                        minHeight: '64px',
-                        borderRadius: '20px',
+                        minHeight: '42px',
+                        borderRadius: '10px',
                         border: '1px solid #d9d8d3',
                         background: '#ffffff',
-                        padding: '0 22px',
-                        fontSize: '18px',
+                        padding: '0 13px',
+                        fontSize: '15px',
                         color: '#17171a',
                       }}
                     />
                   </div>
                   <fieldset style={{ border: '0', margin: '0', padding: '0', minWidth: '0' }}>
-                    <legend style={{ padding: '0', marginBottom: '12px', fontSize: '16px', fontWeight: '600' }}>Company size</legend>
+                    <legend style={{ padding: '0', marginBottom: '12px', fontSize: '14px', fontWeight: '600' }}>Company size</legend>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                       {v.sizes.map((o, i) => (
                         <Fragment key={i}>
@@ -527,13 +527,13 @@ export default class Onboarding extends View {
                             onClick={o.pick}
                             aria-pressed={o.on}
                             style={{
-                              minHeight: '48px',
-                              padding: '0 20px',
-                              borderRadius: '999px',
+                              minHeight: '36px',
+                              padding: '0 13px',
+                              borderRadius: '10px',
                               border: `1px solid ${o.line}`,
                               background: o.bg,
                               color: o.ink,
-                              fontSize: '16px',
+                              fontSize: '14px',
                               fontWeight: '500',
                               cursor: 'pointer',
                             }}
@@ -549,12 +549,12 @@ export default class Onboarding extends View {
             )}
             {v.s5 && (
               <>
-                <section style={{ display: 'grid', gap: '28px' }}>
+                <section style={{ display: 'grid', gap: '18px' }}>
                   <div style={{ display: 'grid', gap: '10px' }}>
                     <h1
                       style={{
                         margin: '0',
-                        fontSize: 'clamp(32px, 3.4vw, 46px)',
+                        fontSize: 'clamp(24px, 2.2vw, 28px)',
                         fontWeight: '600',
                         letterSpacing: '-0.045em',
                         lineHeight: '1.06',
@@ -563,12 +563,12 @@ export default class Onboarding extends View {
                     >
                       What do you work as?
                     </h1>
-                    <p style={{ margin: '0', fontSize: '18px', lineHeight: '1.45', color: '#55555e', textWrap: 'pretty' }}>
+                    <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.45', color: '#55555e', textWrap: 'pretty' }}>
                       We’ll suggest agents that fit the job.
                     </p>
                   </div>
                   <fieldset style={{ border: '0', margin: '0', padding: '0', minWidth: '0' }}>
-                    <legend style={{ padding: '0', marginBottom: '12px', fontSize: '16px', fontWeight: '600' }}>Your role</legend>
+                    <legend style={{ padding: '0', marginBottom: '12px', fontSize: '14px', fontWeight: '600' }}>Your role</legend>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                       {v.roles.map((o, i) => (
                         <Fragment key={i}>
@@ -577,13 +577,13 @@ export default class Onboarding extends View {
                             onClick={o.pick}
                             aria-pressed={o.on}
                             style={{
-                              minHeight: '48px',
-                              padding: '0 20px',
-                              borderRadius: '999px',
+                              minHeight: '36px',
+                              padding: '0 13px',
+                              borderRadius: '10px',
                               border: `1px solid ${o.line}`,
                               background: o.bg,
                               color: o.ink,
-                              fontSize: '16px',
+                              fontSize: '14px',
                               fontWeight: '500',
                               cursor: 'pointer',
                             }}
@@ -595,7 +595,7 @@ export default class Onboarding extends View {
                     </div>
                   </fieldset>
                   <fieldset style={{ border: '0', margin: '0', padding: '0', minWidth: '0' }}>
-                    <legend style={{ padding: '0', marginBottom: '12px', fontSize: '16px', fontWeight: '600' }}>
+                    <legend style={{ padding: '0', marginBottom: '12px', fontSize: '14px', fontWeight: '600' }}>
                       What should your agents help with? <span style={{ fontWeight: '400', color: '#6a6a73' }}>(up to 3)</span>
                     </legend>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
@@ -606,13 +606,13 @@ export default class Onboarding extends View {
                             onClick={o.pick}
                             aria-pressed={o.on}
                             style={{
-                              minHeight: '48px',
-                              padding: '0 20px',
-                              borderRadius: '999px',
+                              minHeight: '36px',
+                              padding: '0 13px',
+                              borderRadius: '10px',
                               border: `1px solid ${o.line}`,
                               background: o.bg,
                               color: o.ink,
-                              fontSize: '16px',
+                              fontSize: '14px',
                               fontWeight: '500',
                               cursor: 'pointer',
                             }}
@@ -628,12 +628,12 @@ export default class Onboarding extends View {
             )}
             {v.s6 && (
               <>
-                <section style={{ display: 'grid', gap: '28px' }}>
+                <section style={{ display: 'grid', gap: '18px' }}>
                   <div style={{ display: 'grid', gap: '10px' }}>
                     <h1
                       style={{
                         margin: '0',
-                        fontSize: 'clamp(32px, 3.4vw, 46px)',
+                        fontSize: 'clamp(24px, 2.2vw, 28px)',
                         fontWeight: '600',
                         letterSpacing: '-0.045em',
                         lineHeight: '1.06',
@@ -642,12 +642,12 @@ export default class Onboarding extends View {
                     >
                       How did you hear about us?
                     </h1>
-                    <p style={{ margin: '0', fontSize: '18px', lineHeight: '1.45', color: '#55555e', textWrap: 'pretty' }}>
+                    <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.45', color: '#55555e', textWrap: 'pretty' }}>
                       Last question, then you’re in.
                     </p>
                   </div>
                   <fieldset style={{ border: '0', margin: '0', padding: '0', minWidth: '0' }}>
-                    <legend style={{ padding: '0', marginBottom: '12px', fontSize: '16px', fontWeight: '600' }}>
+                    <legend style={{ padding: '0', marginBottom: '12px', fontSize: '14px', fontWeight: '600' }}>
                       Pick one <span style={{ fontWeight: '400', color: '#6a6a73' }}>(optional)</span>
                     </legend>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
@@ -658,13 +658,13 @@ export default class Onboarding extends View {
                             onClick={o.pick}
                             aria-pressed={o.on}
                             style={{
-                              minHeight: '48px',
-                              padding: '0 20px',
-                              borderRadius: '999px',
+                              minHeight: '36px',
+                              padding: '0 13px',
+                              borderRadius: '10px',
                               border: `1px solid ${o.line}`,
                               background: o.bg,
                               color: o.ink,
-                              fontSize: '16px',
+                              fontSize: '14px',
                               fontWeight: '500',
                               cursor: 'pointer',
                             }}
@@ -680,11 +680,11 @@ export default class Onboarding extends View {
             )}
             {v.done && (
               <>
-                <section style={{ display: 'grid', gap: '28px' }}>
+                <section style={{ display: 'grid', gap: '18px' }}>
                   <h1
                     style={{
                       margin: '0',
-                      fontSize: 'clamp(36px, 4vw, 54px)',
+                      fontSize: 'clamp(28px, 2.8vw, 34px)',
                       fontWeight: '600',
                       letterSpacing: '-0.045em',
                       lineHeight: '1.05',
@@ -703,7 +703,7 @@ export default class Onboarding extends View {
                             gap: '16px',
                             padding: '14px 0',
                             borderBottom: '1px solid #e4e3df',
-                            fontSize: '17px',
+                            fontSize: '14px',
                           }}
                         >
                           <dt style={{ color: '#6a6a73' }}>{r.k}</dt>
@@ -718,8 +718,8 @@ export default class Onboarding extends View {
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      padding: '0 28px',
-                      borderRadius: '999px',
+                      padding: '0 16px',
+                      borderRadius: '10px',
                       background: '#17171a',
                       color: '#ffffff',
                       fontWeight: '600',
@@ -727,8 +727,8 @@ export default class Onboarding extends View {
                       border: '0',
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
-                      minHeight: '64px',
-                      fontSize: '18px',
+                      minHeight: '42px',
+                      fontSize: '15px',
                     }}
                   >
                     Create my first agent
@@ -737,11 +737,11 @@ export default class Onboarding extends View {
                     type="button"
                     onClick={v.edit}
                     style={{
-                      minHeight: '44px',
+                      minHeight: '34px',
                       border: '0',
                       background: 'none',
                       fontWeight: '600',
-                      fontSize: '17px',
+                      fontSize: '14px',
                       color: '#55555e',
                       cursor: 'pointer',
                     }}
@@ -752,7 +752,7 @@ export default class Onboarding extends View {
               </>
             )}
             {v.error && (
-              <p role="alert" style={{ margin: '0', fontSize: '16px', color: '#b4232c' }}>
+              <p role="alert" style={{ margin: '0', fontSize: '14px', color: '#b4232c' }}>
                 {v.error}
               </p>
             )}
@@ -794,8 +794,8 @@ export default class Onboarding extends View {
                           display: 'inline-flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          padding: '0 28px',
-                          borderRadius: '999px',
+                          padding: '0 16px',
+                          borderRadius: '10px',
                           background: '#17171a',
                           color: '#ffffff',
                           fontWeight: '600',
@@ -804,8 +804,8 @@ export default class Onboarding extends View {
                           cursor: 'pointer',
                           whiteSpace: 'nowrap',
                           flex: '1',
-                          minHeight: '64px',
-                          fontSize: '18px',
+                          minHeight: '42px',
+                          fontSize: '15px',
                         }}
                       >
                         {v.nextT}
@@ -819,13 +819,13 @@ export default class Onboarding extends View {
                         disabled
                         style={{
                           width: '100%',
-                          minHeight: '64px',
-                          borderRadius: '999px',
+                          minHeight: '42px',
+                          borderRadius: '10px',
                           border: '0',
                           background: '#f0efec',
                           color: '#6f6e6a',
                           fontWeight: '600',
-                          fontSize: '18px',
+                          fontSize: '15px',
                           flex: '1',
                         }}
                       >
@@ -842,7 +842,7 @@ export default class Onboarding extends View {
           style={{
             flex: '1 1 460px',
             minWidth: '0',
-            minHeight: '340px',
+            minHeight: '260px',
             background: v.sc.bg,
             position: 'relative',
             overflow: 'hidden',
@@ -850,7 +850,7 @@ export default class Onboarding extends View {
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'flex-end',
-            gap: '28px',
+            gap: '18px',
           }}
         >
           <p
@@ -886,13 +886,13 @@ export default class Onboarding extends View {
           </p>
           {v.asking && (
             <>
-              <Agent who={v.sc.who} pose={v.sc.pose} face={v.sc.face} w="clamp(190px, 36vw, 540px)" />
+              <Agent who={v.sc.who} pose={v.sc.pose} face={v.sc.face} w="clamp(140px, 22vw, 320px)" />
             </>
           )}
           {v.done && (
             <>
               <div
-                style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', width: 'min(600px, 92%)', marginTop: '20px' }}
+                style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', width: 'min(400px, 70%)', marginTop: '20px' }}
               >
                 {v.crew.map((c, i) => (
                   <Fragment key={i}>

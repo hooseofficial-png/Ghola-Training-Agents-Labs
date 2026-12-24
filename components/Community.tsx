@@ -114,16 +114,16 @@ export default class Community extends View {
           style={{
             boxSizing: 'border-box',
             width: '100%',
-            maxWidth: '1440px',
+            maxWidth: '1080px',
             margin: '0 auto',
-            padding: '40px clamp(16px, 3vw, 40px) 96px',
+            padding: '28px clamp(16px, 3vw, 32px) 64px',
             display: 'grid',
-            gap: '40px',
+            gap: '24px',
           }}
         >
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', alignItems: 'flex-end', justifyContent: 'space-between' }}>
             <h1
-              style={{ margin: '0', fontSize: 'clamp(40px, 5.4vw, 76px)', fontWeight: '600', letterSpacing: '-0.05em', lineHeight: '1.04' }}
+              style={{ margin: '0', fontSize: 'clamp(24px, 2.4vw, 30px)', fontWeight: '600', letterSpacing: '-0.05em', lineHeight: '1.04' }}
             >
               Community
             </h1>
@@ -136,9 +136,9 @@ export default class Community extends View {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '12px',
-                minHeight: '56px',
-                padding: '0 22px',
-                borderRadius: '999px',
+                minHeight: '40px',
+                padding: '0 13px',
+                borderRadius: '10px',
                 background: '#f3f1ed',
               }}
             >
@@ -157,7 +157,7 @@ export default class Community extends View {
                   minWidth: '0',
                   border: '0',
                   background: 'none',
-                  fontSize: '17px',
+                  fontSize: '14px',
                   borderRadius: '6px',
                   outlineOffset: '6px',
                 }}
@@ -172,14 +172,14 @@ export default class Community extends View {
                   onClick={o.pick}
                   aria-pressed={o.on}
                   style={{
-                    minHeight: '44px',
-                    padding: '0 18px',
-                    borderRadius: '999px',
+                    minHeight: '34px',
+                    padding: '0 13px',
+                    borderRadius: '10px',
                     border: '0',
                     background: o.bg,
                     color: o.ink,
                     fontWeight: '500',
-                    fontSize: '16px',
+                    fontSize: '14px',
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
                   }}
@@ -189,14 +189,14 @@ export default class Community extends View {
               </Fragment>
             ))}
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(270px, 100%), 1fr))', gap: '36px 24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(200px, 100%), 1fr))', gap: '20px 16px' }}>
             {v.list.map((a, i) => (
               <Fragment key={i}>
-                <article style={{ display: 'grid', gridTemplateRows: 'auto 1fr auto', gap: '14px' }}>
+                <article className="card" style={{ display: 'grid', gridTemplateRows: 'auto 1fr auto', gap: '10px' }}>
                   <div
                     style={{
-                      height: '230px',
-                      borderRadius: '16px',
+                      height: '148px',
+                      borderRadius: '12px',
                       overflow: 'hidden',
                       background: a.bg,
                       display: 'flex',
@@ -204,14 +204,14 @@ export default class Community extends View {
                       alignItems: 'flex-end',
                     }}
                   >
-                    <Agent who={a.who} look={a.look} pose={a.pose} w="184px" />
+                    <Agent who={a.who} look={a.look} pose={a.pose} w="118px" />
                   </div>
                   <div style={{ display: 'grid', gap: '4px' }}>
-                    <h2 style={{ margin: '0', fontSize: '20px', fontWeight: '600', letterSpacing: '-0.02em' }}>{a.name}</h2>
-                    <p style={{ margin: '0', fontSize: '16px', color: '#55555e', lineHeight: '1.4' }} className="two-lines">
+                    <h2 style={{ margin: '0', fontSize: '16px', fontWeight: '600', letterSpacing: '-0.02em' }}>{a.name}</h2>
+                    <p style={{ margin: '0', fontSize: '14px', color: '#55555e', lineHeight: '1.4' }} className="two-lines">
                       {a.job}
                     </p>
-                    <p style={{ margin: '0', fontSize: '15px', color: '#6a6a73' }}>By {a.by}</p>
+                    <p style={{ margin: '0', fontSize: '13px', color: '#6a6a73' }}>By {a.by}</p>
                   </div>
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <a
@@ -219,14 +219,14 @@ export default class Community extends View {
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        minHeight: '44px',
-                        padding: '0 20px',
-                        borderRadius: '999px',
+                        minHeight: '34px',
+                        padding: '0 13px',
+                        borderRadius: '10px',
                         background: '#f3f1ed',
                         color: '#17171a',
                         textDecoration: 'none',
                         fontWeight: '600',
-                        fontSize: '16px',
+                        fontSize: '14px',
                       }}
                     >
                       Use this agent
@@ -237,8 +237,8 @@ export default class Community extends View {
                       aria-pressed={a.on}
                       aria-label={`Like ${a.name}`}
                       style={{
-                        width: '44px',
-                        height: '44px',
+                        width: '34px',
+                        height: '34px',
                         border: '0',
                         borderRadius: '50%',
                         background: '#f3f1ed',
@@ -259,7 +259,7 @@ export default class Community extends View {
           </div>
           {v.none && <Note who="scout" pose="scan" face="doubt" text="No agent matches that" act="Show all agents" onAct={v.clear} />}
           {v.error && (
-            <p role="alert" style={{ margin: '0', color: '#b4232c', fontSize: '16px' }}>
+            <p role="alert" style={{ margin: '0', color: '#b4232c', fontSize: '14px' }}>
               {v.error}
             </p>
           )}

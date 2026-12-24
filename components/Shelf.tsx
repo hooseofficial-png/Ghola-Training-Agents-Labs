@@ -47,7 +47,7 @@ export default class Shelf extends View {
         <div
           style={{
             flex: 'none',
-            width: '36%',
+            width: '26%',
             aspectRatio: '1.7',
             borderRadius: '6px',
             background: v.top.bg,
@@ -57,12 +57,12 @@ export default class Shelf extends View {
             alignItems: 'flex-end',
           }}
         >
-          <Agent who={v.top.who} pose={v.top.pose} w="clamp(110px, 12vw, 180px)" />
+          <Agent who={v.top.who} pose={v.top.pose} w="clamp(70px, 7vw, 100px)" />
         </div>
         <div
           style={{
             flex: 'none',
-            width: '56%',
+            width: '40%',
             aspectRatio: '0.86',
             borderRadius: '6px',
             background: v.mid.bg,
@@ -72,12 +72,12 @@ export default class Shelf extends View {
             alignItems: 'flex-end',
           }}
         >
-          <Agent who={v.mid.who} pose={v.mid.pose} w="clamp(180px, 25vw, 400px)" />
+          <Agent who={v.mid.who} pose={v.mid.pose} w="clamp(110px, 12vw, 190px)" />
         </div>
         <div
           style={{
             flex: 'none',
-            width: '21%',
+            width: '15%',
             aspectRatio: '0.9',
             borderRadius: '6px',
             background: v.end.bg,
@@ -87,7 +87,7 @@ export default class Shelf extends View {
             alignItems: 'flex-end',
           }}
         >
-          <Agent who={v.end.who} pose={v.end.pose} w="clamp(70px, 9vw, 130px)" />
+          <Agent who={v.end.who} pose={v.end.pose} w="clamp(44px, 5vw, 70px)" />
         </div>
         <p
           style={{ position: 'absolute', left: '32px', bottom: '28px', margin: '0', fontSize: '14px', lineHeight: '1.4', maxWidth: '28%' }}

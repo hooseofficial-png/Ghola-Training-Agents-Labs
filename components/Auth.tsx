@@ -9,23 +9,23 @@ import { call, forget, say, session, type Session } from './client';
 const FIELD = {
   boxSizing: 'border-box',
   width: '100%',
-  minHeight: '64px',
-  borderRadius: '20px',
+  minHeight: '42px',
+  borderRadius: '10px',
   border: '1px solid #d9d8d3',
   background: '#ffffff',
-  padding: '0 22px',
-  fontSize: '18px',
+  padding: '0 13px',
+  fontSize: '15px',
   color: '#17171a',
 } as const;
 const QUIET = {
   justifySelf: 'center',
-  minHeight: '44px',
+  minHeight: '34px',
   display: 'inline-flex',
   alignItems: 'center',
   textDecoration: 'none',
   color: '#55555e',
   fontWeight: '600',
-  fontSize: '17px',
+  fontSize: '14px',
 } as const;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 
@@ -38,7 +38,7 @@ function Shell({ show, title, sub, children }: { show: string; title: string; su
           boxSizing: 'border-box',
           flex: '1 1 420px',
           minWidth: '0',
-          minHeight: '720px',
+          minHeight: '620px',
           padding: '24px clamp(16px, 3vw, 40px)',
           display: 'flex',
           flexDirection: 'column',
@@ -55,28 +55,28 @@ function Shell({ show, title, sub, children }: { show: string; title: string; su
             textDecoration: 'none',
             color: '#17171a',
             fontWeight: '700',
-            fontSize: '20px',
+            fontSize: '16px',
             letterSpacing: '-0.03em',
-            minHeight: '44px',
+            minHeight: '34px',
           }}
         >
-          <span style={{ width: '32px', height: '32px', borderRadius: '9px', background: '#0000ff', display: 'block', flex: 'none' }}>
-            <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" shapeRendering="crispEdges">
+          <span style={{ width: '26px', height: '26px', borderRadius: '8px', background: '#0000ff', display: 'block', flex: 'none' }}>
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" shapeRendering="crispEdges">
               <path fill="#fff" d="M6 8h4v4H6zM14 8h4v4h-4z" />
               <path fill="#000" d="M7 9h2v2H7zM15 9h2v2h-2zM6 14h12v2H6zM7 16h10v1H7zM9 17h6v2H9z" />
             </svg>
           </span>
           GHOLA
         </Link>
-        <div style={{ width: 'min(400px, 100%)', margin: 'auto', padding: '32px 0', display: 'grid', gap: '16px' }}>
+        <div style={{ width: 'min(340px, 100%)', margin: 'auto', padding: '32px 0', display: 'grid', gap: '16px' }}>
           <div style={{ textAlign: 'center', display: 'grid', gap: '8px', marginBottom: '16px' }}>
-            <h1 style={{ margin: '0', fontSize: '30px', fontWeight: '600', letterSpacing: '-0.03em', lineHeight: '1.15' }}>{title}</h1>
-            <p style={{ margin: '0', fontSize: '18px', color: '#55555e', lineHeight: '1.4' }}>{sub}</p>
+            <h1 style={{ margin: '0', fontSize: '24px', fontWeight: '600', letterSpacing: '-0.03em', lineHeight: '1.15' }}>{title}</h1>
+            <p style={{ margin: '0', fontSize: '15px', color: '#55555e', lineHeight: '1.4' }}>{sub}</p>
           </div>
           {children}
         </div>
       </main>
-      <div style={{ flex: '1 1 420px', minWidth: '0', position: 'relative', minHeight: '420px', overflow: 'hidden' }}>
+      <div style={{ flex: '1 1 420px', minWidth: '0', position: 'relative', minHeight: '360px', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', inset: '0' }}>
           <Shelf show={show} />
         </div>
@@ -132,7 +132,7 @@ function Password({ id, auto, value, onChange }: { id: string; auto: string; val
         required
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        style={{ ...FIELD, padding: '0 60px 0 22px' }}
+        style={{ ...FIELD, padding: '0 48px 0 13px' }}
       />
       <button
         type="button"
@@ -141,10 +141,10 @@ function Password({ id, auto, value, onChange }: { id: string; auto: string; val
         aria-pressed={see}
         style={{
           position: 'absolute',
-          right: '10px',
-          top: '10px',
-          width: '44px',
-          height: '44px',
+          right: '6px',
+          top: '4px',
+          width: '34px',
+          height: '34px',
           border: '0',
           background: 'none',
           cursor: 'pointer',
@@ -155,8 +155,8 @@ function Password({ id, auto, value, onChange }: { id: string; auto: string; val
       >
         <svg
           viewBox="0 0 24 24"
-          width="24"
-          height="24"
+          width="18"
+          height="18"
           aria-hidden="true"
           fill="none"
           stroke="#17171a"
@@ -182,8 +182,8 @@ function Go({ ok, busy, children }: { ok: boolean; busy: boolean; children: Reac
       style={{
         ...PILL,
         width: '100%',
-        minHeight: '64px',
-        fontSize: '18px',
+        minHeight: '42px',
+        fontSize: '15px',
         ...(off ? { background: '#f0efec', color: '#6f6e6a', cursor: 'default' } : {}),
       }}
     >
@@ -194,13 +194,13 @@ function Go({ ok, busy, children }: { ok: boolean; busy: boolean; children: Reac
 
 const Fault = ({ text }: { text: string }) =>
   text ? (
-    <p role="alert" style={{ margin: '0', textAlign: 'center', fontSize: '16px', lineHeight: '1.4', color: '#b4232c' }}>
+    <p role="alert" style={{ margin: '0', textAlign: 'center', fontSize: '14px', lineHeight: '1.4', color: '#b4232c' }}>
       {text}
     </p>
   ) : null;
 
 const Or = () => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', color: '#6a6a73', fontSize: '15px' }}>
+  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', color: '#6a6a73', fontSize: '13px' }}>
     <span style={{ flex: '1', height: '1px', background: '#e4e3df' }}></span>or
     <span style={{ flex: '1', height: '1px', background: '#e4e3df' }}></span>
   </div>
@@ -214,12 +214,12 @@ const Google = () => (
       alignItems: 'center',
       justifyContent: 'center',
       gap: '12px',
-      minHeight: '64px',
-      borderRadius: '999px',
+      minHeight: '42px',
+      borderRadius: '10px',
       border: '1px solid #d9d8d3',
       textDecoration: 'none',
       fontWeight: '600',
-      fontSize: '17px',
+      fontSize: '14px',
       color: '#17171a',
       boxSizing: 'border-box',
     }}
@@ -343,7 +343,7 @@ export function Signup() {
       <form onSubmit={a.send} noValidate style={{ display: 'grid', gap: '16px' }}>
         <Field id="email" label="Email" type="email" auto="email" value={a.email} onChange={a.setEmail} />
         <Password id="password" auto="new-password" value={a.password} onChange={a.setPassword} />
-        <p style={{ margin: '-6px 0 0', paddingLeft: '22px', fontSize: '15px', color: '#6a6a73' }}>At least 8 characters</p>
+        <p style={{ margin: '-6px 0 0', paddingLeft: '22px', fontSize: '13px', color: '#6a6a73' }}>At least 8 characters</p>
         <Fault text={closed ? say('closed') : a.error} />
         <Go ok={!closed && EMAIL.test(a.email.trim()) && a.password.length >= 8} busy={a.busy}>
           Next
@@ -378,7 +378,7 @@ export function ResetPassword() {
         <button
           type="button"
           onClick={() => setSent(false)}
-          style={{ ...PILL, minHeight: '64px', fontSize: '18px', background: '#f0efec', color: '#17171a' }}
+          style={{ ...PILL, minHeight: '42px', fontSize: '15px', background: '#f0efec', color: '#17171a' }}
         >
           Use another email
         </button>
