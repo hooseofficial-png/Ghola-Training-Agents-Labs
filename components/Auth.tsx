@@ -32,7 +32,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 // โครงของหน้าบัญชี: ฟอร์มซ้าย ภาพตัวละครขวา
 function Shell({ show, title, sub, children }: { show: string; title: string; sub: ReactNode; children: ReactNode }) {
   return (
-    <div style={{ width: '100%', minHeight: '100vh', background: '#ffffff', display: 'flex', flexWrap: 'wrap' }}>
+    <div style={{ width: '100%', minHeight: 'calc(100vh / var(--zoom, 1))', background: '#ffffff', display: 'flex', flexWrap: 'wrap' }}>
       <main
         style={{
           boxSizing: 'border-box',

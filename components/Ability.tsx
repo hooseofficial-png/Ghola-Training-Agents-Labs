@@ -85,7 +85,7 @@ export default class Ability extends View {
   render() {
     const v = this.view();
     return (
-      <div style={{ color: '#17171a', background: '#ffffff', width: '100%', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ color: '#17171a', background: '#ffffff', width: '100%', minHeight: 'calc(100vh / var(--zoom, 1))', display: 'flex', flexDirection: 'column' }}>
         <Nav at="/ability" />
         <main
           style={{

@@ -1,3 +1,13 @@
+/* desktop is drawn smaller as a whole; phones keep full size so buttons stay easy to tap */
+@media (min-width: 820px) {
+  :root {
+    --zoom: 0.85;
+  }
+  body {
+    zoom: var(--zoom);
+  }
+}
+
 body {
   margin: 0;
   -webkit-font-smoothing: antialiased;

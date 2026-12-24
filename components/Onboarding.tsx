@@ -196,7 +196,7 @@ export default class Onboarding extends View {
     const v = this.view();
     return (
       <div
-        style={{ color: '#17171a', width: '100%', minHeight: '100vh', background: '#ffffff', display: 'flex', flexWrap: 'wrap-reverse' }}
+        style={{ color: '#17171a', width: '100%', minHeight: 'calc(100vh / var(--zoom, 1))', background: '#ffffff', display: 'flex', flexWrap: 'wrap-reverse' }}
       >
         <main
           ref={v.top}

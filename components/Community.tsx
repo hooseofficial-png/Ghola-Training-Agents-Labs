@@ -108,7 +108,7 @@ export default class Community extends View {
   render() {
     const v = this.view();
     return (
-      <div style={{ color: '#17171a', background: '#ffffff', width: '100%', minHeight: '100vh' }}>
+      <div style={{ color: '#17171a', background: '#ffffff', width: '100%', minHeight: 'calc(100vh / var(--zoom, 1))' }}>
         <Nav at="/community" />
         <main
           style={{
