@@ -10,7 +10,8 @@ const walk = (d: string): string[] => readdirSync(join(root, d), { withFileTypes
 const files = ['app', 'components', 'lib', 'public', 'server/src', 'server/sql'].flatMap(walk).map((f) => ({ f, text: readFileSync(join(root, f), 'utf8') }));
 
 test('ไม่มีตารางหรือชื่อของแอปอื่นในโค้ดที่ขึ้นใช้งาน', () => {
-  for (const { f, text } of files) assert.doesNotMatch(text, /\beco_|quark/i, f);
+  // ยกเว้นชื่อ QUARK ในขั้นส่งออกของหน้าสร้าง agent ที่เจ้าของสั่งให้เชื่อมเข้า QUARK (25 ธ.ค. 2026)
+  for (const { f, text } of files) assert.doesNotMatch(text, f === join('public', 'ghola', 'new.js') ? /\beco_/i : /\beco_|quark/i, f);
 });
 test('ไฟล์ที่ import อยู่ใน repo นี้ทั้งหมด', () => {
   for (const { f, text } of files.filter((x) => /\.(tsx?|js)$/.test(x.f))) for (const [, to] of text.matchAll(/^import .*?from ['"]((?:\.|@\/)[^'"]+)['"]/gm)) {

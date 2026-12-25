@@ -150,3 +150,16 @@ test('API Key: Idempotency-Key เดิม คิดเงินครั้ง
   await db.query("update qs_settings set ai_plans = '{owner,plus}'"); t.after(() => db.query("update qs_settings set ai_plans = '{owner}'")); const u = await person('plus'), id = await mk(u), key = async (name: string) => (await call(u, 'POST', `agents/${id}/keys`, { name, scopes: ['*'] })).body.secret, a = await key('หนึ่ง'), b = await key('สอง'), left = async () => (await db.query('select credits_left c from qs_accounts where id = $1', [u.id])).rows[0].c, go = (k: string, once: string) => handleKey(app, env, 'POST', 'Bearer ' + k, { input: 'สวัสดี' }, { once }), c0 = await left();
   const r = await Promise.all(Array.from({ length: 6 }, () => go(a, 'order-0001'))); assert.deepEqual(r.map((x) => x.status).sort(), [200, 409, 409, 409, 409, 409]); assert.equal(await left(), c0 - 12); assert.equal((await go(b, 'order-0001')).status, 200); assert.equal((await go(a, 'order-0002')).status, 200); assert.equal(await left(), c0 - 36); assert.equal((await go(a, 'สั้น')).status, 400); assert.equal(await left(), c0 - 36);
 });
+
+test('สร้างทีละขั้น: AI ปรับคำถามได้ คำตอบเก็บกับ agent และไม่หลุดไป Community', async () => {
+  const u = await person(), r = await call(u, 'POST', 'ai/intake', { rid: rid(), idea: 'สรุปงานทีม' }); assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(Object.keys(r.body.questions), ['who', 'out', 'tone', 'ban', 'name']); for (const q of Object.values(r.body.questions) as any[]) assert.ok(q.q && q.opts.length >= 1 && q.opts.length <= 3);
+  assert.equal((await call(u, 'POST', 'ai/intake', { rid: rid(), idea: ' ' })).status, 400); assert.equal((await call(await person('plus'), 'POST', 'ai/intake', { rid: rid(), idea: 'x' })).status, 403);
+  const intake = { idea: 'สรุปงานทีม', who: 'ความลับภายใน', out: 'ข้อสั้น', tone: 'สุภาพ', ban: 'ห้ามเดา' }, id = await mk(u, { raw: true, intake: { ...intake, extra: 'x' } }), a = (await boot(u)).agents[0];
+  assert.equal(a.raw, true); assert.deepEqual(a.intake, intake); await call(u, 'PUT', `agents/${id}/public`, {}); assert.doesNotMatch(JSON.stringify((await call(u, 'GET', 'community')).body), /ความลับภายใน/);
+});
+test('เทรนจนผ่านเกณฑ์: หยุดเมื่อถึง 80 และไม่เกิน 5 รอบ', async () => {
+  const u = await person(), goal = async (id: string) => { const s = await call(u, 'POST', `agents/${id}/train`, { depth: 'deep', goal: true }); assert.equal(s.status, 201); assert.equal(s.body.rounds, 5); const seenPhases = new Set([s.body.phase]); let r: any = s.body, i = 0; while (r.status === 'running') { assert.ok(++i < 120, 'ไม่จบ'); r = (await call(u, 'POST', `agents/${id}/train/${s.body.id}`)).body; if (r.phase) seenPhases.add(r.phase); } return { r, seenPhases }; };
+  lift = 3; const ok = await goal(await mk(u)); assert.deepEqual([ok.r.status, ok.r.after, ok.r.epochs.length], ['done', 80, 2]); assert.ok(['learn', 'try', 'duel'].every((p) => ok.seenPhases.has(p)));
+  lift = 0; const no = await goal(await mk(u)); assert.deepEqual([no.r.status, no.r.improved, no.r.epochs.map((e: any) => e.n)], ['done', false, [0, 1, 2, 3, 4, 5]]); assert.ok(no.r.after < 80);
+});

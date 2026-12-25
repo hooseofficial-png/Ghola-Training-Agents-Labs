@@ -1,5 +1,6 @@
 import { AG } from './engine.js';
-import { SKILLS, WORK, MODSK, KINDS, PEOPLE, EXTRAS, SCOPES, scopeName, SITS, AXES, HATS, OUTFITS, TOOLS, COLORS, POLICY, GROUPS, ON, BLANK, str, newId, norm, buildPrompt, hide, clean, chunk, slug, config, agentJson, modJs, demoHtml, jsonl, zip, clientJs, SETMAX, tally, meta, rowChunks, rowExam, mineQ } from './data.js';
+import { SKILLS, WORK, MODSK, KINDS, PEOPLE, EXTRAS, SCOPES, scopeName, SITS, AXES, HATS, OUTFITS, TOOLS, COLORS, POLICY, GROUPS, ON, BLANK, str, newId, norm, buildPrompt, hide, clean, chunk, slug, config, demoHtml, SETMAX, tally, meta, rowChunks, rowExam, mineQ } from './data.js';
+import { newAgentFlow } from './new.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: k => { try { return JSON.parse(localStorage.getItem('labs:' + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('labs:' + k, JSON.stringify(v)); return true; } catch { return false; } } };
@@ -91,11 +92,12 @@ async function subLib() {
   try { const d = await api('GET', 'community'); S.lib = d.agents.map(x => ({ ...x, a: { ...norm(x.a), at: x.a.at } })); S.pubSets = d.sets.map(x => ({ ...nset(x), key: x.key, mine: x.mine, by: x.by })); S.libErr = ''; } catch (e) { S.libErr = aiErr(e); }
   S.libOn = true; if (!S.open) return; if (S.view === 'labs') { sec('ai'); profile(); } else if (!document.activeElement?.matches('input,textarea')) render();
 }
-const items = () => S.lib, starters = () => S.lib.filter(x => x.uid === 'ghola'), count = (k, key) => { const x = S.lib.find(i => i.key === key); return x ? (k === 'like' ? x.likes : x.copies) : 0; };
+const items = () => S.lib, count = (k, key) => { const x = S.lib.find(i => i.key === key); return x ? (k === 'like' ? x.likes : x.copies) : 0; };
 async function mark(kind, key, on) { try { const d = await api('PUT', 'community/react', { id: key, kind, on }), x = S.lib.find(i => i.key === key); if (x) { x.likes = d.likes; x.copies = d.copies; if (kind === 'like') x.liked = on; } likeUi(); return true; } catch (e) { toast(aiErr(e)); return false; } }
 const mineShared = () => S.lib.filter(x => x.mine);
 const unshare = async id => { try { await api('DELETE', `agents/${id}/public`); await subLib(); return true; } catch (e) { toast(aiErr(e)); return false; } };
-const cover = (a, cls = '') => `<span class="cover ${cls}" style="background:color-mix(in srgb,${a.look.body} 13%,var(--stg))"><canvas width="34" height="36" data-body="${a.behaviors.greet.pose}" data-face="${a.behaviors.greet.face}" data-look='${JSON.stringify(a.look)}'></canvas></span>`;
+const RAWLOOK = { body: '#a7acb8', suit: '#a7acb8', trim: '#a7acb8', hat: 'none', outfit: 'plain', tool: 'none' };
+const cover = (a, cls = '') => a.raw ? `<span class="cover ${cls}">${flow.ghostTag('')}</span>` : `<span class="cover ${cls}" style="background:color-mix(in srgb,${a.look.body} 13%,var(--stg))"><canvas width="34" height="36" data-body="${a.behaviors.greet.pose}" data-face="${a.behaviors.greet.face}" data-look='${JSON.stringify(a.look)}'></canvas></span>`;
 const card = x => `<button class="cc" data-a="item" data-v="${esc(x.key)}">${cover(x.a)}<span class="t">${esc(x.a.name)}</span><span class="mut">โดย ${esc(x.by)}</span><span class="mut n">${count('like', x.key)} ถูกใจ · ${count('copy', x.key)} หยิบไปใช้</span></button>`;
 function community(M) {
   if (S.item) { const x = items().find(i => i.key === S.item); if (x) return detail(M, x); S.item = null; }
@@ -122,22 +124,19 @@ function detail(M, x) {
 /* ---------- วาดภาพ ---------- */
 function paint(r = document) { $$('canvas[data-face]', r).forEach(c => { const x = c.getContext('2d'), l = JSON.parse(c.dataset.look); if (c.dataset.body) AG.draw(x, l, { pose: c.dataset.body, face: c.dataset.face, t: 2 }); else AG.tile(x, l, c.dataset.face); }); }
 const face = (f, look) => `<canvas class="tile" width="24" height="24" data-face="${f}" data-look='${JSON.stringify(look)}'></canvas>`;
-const pic = a => face(a.behaviors.greet.face, a.look);
-/* โครงเส้นปะ: เส้นรอบนอกอย่างเดียว เป็นเส้นทึบเมื่อพร้อมสร้าง */
-function skeleton(a) { const on = !!(a.name.trim() && a.role.trim()), now = on && !S.skOn; S.skOn = on; return `<div class="skel"><svg viewBox="100 10 200 330" role="img" aria-label="${on ? 'พร้อมสร้าง agent' : 'agent ที่ยังไม่ถูกสร้าง'}"><path ${now ? 'pathLength="100"' : ''} class="${on ? 'on' : ''} ${now ? 'now' : ''}" d="M184 34V20H216V34H272V62H280V176H262V186H288V258H262V268H252V312H256V330H212V312H216V268H184V312H188V330H144V312H148V268H138V258H112V186H138V176H120V62H128V34Z"/></svg></div>`; }
-
+const pic = a => a.raw ? face('sleep', RAWLOOK) : face(a.behaviors.greet.face, a.look);
 /* ---------- Labs ---------- */
 let mod;
 function render() {
   $$('header nav button').forEach(b => b.setAttribute('aria-current', b.dataset.v === S.view)); who(); mod?.destroy(); mod = null; const M = $('#main'), h = '#' + S.view, at = S.view + (S.item || '') + (S.view === 'library' ? S.set || '' : ''); if (S.at !== at) { S.at = at; M.classList.remove('enter'); void M.offsetWidth; M.classList.add('enter'); setTimeout(() => M.classList.remove('enter'), 700); } if (location.hash !== h) try { history.replaceState(null, '', h); } catch { }
   if (S.guest && S.view !== 'labs') return gate(M, { account: 'บัญชี', community: 'Community', collection: 'Collection', library: 'Library' }[S.view]);
   if (S.view === 'account') return account(M); if (S.view === 'community') return community(M); if (S.view === 'collection') return collection(M); if (S.view === 'library') return library(M);
+  if (flow.active(cur())) return flow.render();
   M.innerHTML = `<div class="lab"><section class="left" id="left" aria-label="Agent"></section><section class="cmd" id="right" aria-label="คำสั่ง"></section></div>`;
-  left(); right(); const a = cur(); if (!S.know[a.id]) know(a.id).then(() => { if (cur() === a) ['files', 'train', 'api', 'export'].forEach(sec); }).catch(e => { S.kErr = a.id; if (cur() === a) sec('files'); toast(aiErr(e)); });
+  left(); right(); const a = cur(); if (!S.know[a.id]) know(a.id).then(() => { if (cur() === a) ['files', 'train', 'api'].forEach(sec); }).catch(e => { S.kErr = a.id; if (cur() === a) sec('files'); toast(aiErr(e)); });
 }
 function left() {
-  const a = cur(), L = $('#left'); if (!L) return; L.classList.toggle('empty', !!a.draft); S.events = [];
-  if (a.draft) { mod?.destroy(); mod = null; L.innerHTML = skeleton(a); return; }
+  const a = cur(), L = $('#left'); if (!L) return; S.events = [];
   if (a.kind === 'agent') { mod?.destroy(); mod = null; L.innerHTML = `<div id="pf"></div><div class="talk" id="talk"></div><form class="ask" id="askF"><input id="q" maxlength="4000" autocomplete="off" aria-label="คุยกับ agent" placeholder="${S.sample ? 'ถามหรือสั่งงาน' : S.aiWhy}" ${S.sample ? '' : 'disabled'}><button ${S.sample ? '' : 'disabled'}>ส่ง</button></form>`; profile(); talk(); return; }
   L.innerHTML = `<div id="pf"></div><div class="stage" id="stage"></div><div class="sits" id="sits"></div><form class="ask" id="askF"><input id="q" maxlength="600" autocomplete="off" aria-label="คุยกับ agent" placeholder="${S.sample ? 'ลองคุย หรือสั่ง เช่น ล็อกหน้าจอ' : S.aiWhy}" ${S.sample ? '' : 'disabled'}><button ${S.sample ? '' : 'disabled'}>ส่ง</button></form><ul class="log" id="log" aria-label="รายงานจาก agent"></ul>`; profile(); mountMod();
 }
@@ -157,13 +156,13 @@ async function act(k) {
   if (k === 'lock' || k === 'auth') { const a = S.cur, m = mod; const ok = await (k === 'lock' ? m.lock() : m.auth('ยืนยันก่อนทำเรื่องสำคัญ')); if (m.pass) (S.pass ||= {})[a] = m.pass; if (!ok && k === 'auth') toast('ยังไม่ได้ยืนยันตัวตน'); }
   if (k === 'scan') mod.scan($('#right'));
 }
-const touch = remount => { const a = cur(); save(a); if (a.draft) { if (S.view === 'labs') $('#left').innerHTML = skeleton(a); ready2(); return; } profile(); shelf(); if (remount) mountMod(); else if (mod) mod.cfg = config(a); };
-const ready2 = () => { const a = cur(), ok = !!(a.name.trim() && a.role.trim()); ['#make', '#makeT'].forEach(q => { const b = $(q); if (b) b.disabled = !ok || (q === '#makeT' && !S.sample); }); [[1, ok], [2, !!(S.know[a.id]?.length || a.sets.length)], [3, !!a.train.runs.length]].forEach(([n, d]) => $('#st-' + n)?.classList.toggle('done', d)); };
+const touch = remount => { const a = cur(); save(a); profile(); shelf(); if (remount) mountMod(); else if (mod) mod.cfg = config(a); };
+const ready2 = () => { const a = cur(), ok = !!(a.name.trim() && a.role.trim()); [[1, ok], [2, !!(S.know[a.id]?.length || a.sets.length)], [3, !!a.train.runs.length]].forEach(([n, d]) => $('#st-' + n)?.classList.toggle('done', d)); };
 
 const shelf = () => { if (S.view === 'collection') dash(); };
 
 /* ฝั่งขวา: 3 ขั้น บอก → ใส่ข้อมูล → เทรน ที่เหลืออยู่ในตั้งค่าเพิ่มเติม */
-const SECS = [['who', 'ชนิด ต้นแบบ และข้อห้าม'], ['look', 'หน้าตา'], ['mind', 'นิสัยและวิธีคิด'], ['job', 'ฟังก์ชัน'], ['pol', 'สิทธิ์'], ['api', 'API Keys'], ['export', 'Export']];
+const SECS = [['who', 'ชนิด ต้นแบบ และข้อห้าม'], ['look', 'หน้าตา'], ['mind', 'นิสัยและวิธีคิด'], ['job', 'ฟังก์ชัน'], ['pol', 'สิทธิ์'], ['api', 'API Keys']];
 function right() {
   const a = cur(), step = (n, t, k) => `<section class="step" id="st-${n}"><div class="sn">${n}</div><div><h2>${t}</h2>${k.map(x => `<div id="s-${x}"></div>`).join('')}</div></section>`;
   $('#right').innerHTML = `<div class="top"><select id="pickA" aria-label="agent ที่กำลังทำ"><option value="">สร้างตัวใหม่</option>${S.agents.map(x => `<option value="${x.id}" ${x.id === a.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select><button data-a="pickImport">นำเข้าไฟล์</button><input type="file" id="imp" accept=".json" hidden></div>
@@ -172,13 +171,13 @@ function right() {
   ['ai', 'base', 'files', 'train', ...SECS.map(x => x[0])].forEach(sec); ready2();
 }
 function sec(k) {
-  const a = cur(), e = $('#s-' + k); if (!e) return; const F = { ai: pAi, base: pBase, who: pWho, files: pFiles, look: pLook, mind: pMind, job: pJob, pol: pPol, train: pTrain, api: pApi, export: pExport }, off = a.draft && ['api', 'export'].includes(k);
+  const a = cur(), e = $('#s-' + k); if (!e) return; const F = { ai: pAi, base: pBase, who: pWho, files: pFiles, look: pLook, mind: pMind, job: pJob, pol: pPol, train: pTrain, api: pApi }, off = a.draft && k === 'api';
   e.innerHTML = off ? '<p class="mut">ใช้ได้หลังกดสร้าง agent</p>' : F[k](a); paint(e); if (['files', 'train', 'base'].includes(k)) ready2();
   const m = $('#m-' + k), t = { who: KINDS[a.kind][0], look: HATS[a.look.hat], job: a.skills.length + ' อย่าง', pol: Object.values(a.policy).filter(Boolean).length + ' จาก 5', api: a.keys.filter(live).length ? a.keys.filter(live).length + ' key' : '' }[k]; if (m) m.textContent = t || '';
 }
 const opts = (key, o, v) => `<div class="opts">${Object.entries(o).map(([k, n]) => `<button data-a="set" data-k="${key}" data-v="${k}" aria-pressed="${k === v}">${n}</button>`).join('')}</div>`;
 const sw = (key, v) => `<div class="sw">${COLORS.map(c => `<button data-a="set" data-k="${key}" data-v="${c}" aria-pressed="${c === v}" aria-label="สี ${c}" style="--c:${c}"></button>`).join('')}</div>`;
-const pAi = a => `<div class="ai"><label class="f" for="idea">AI Prompt<textarea id="idea" maxlength="1500" placeholder="${a.draft ? 'เช่น ผู้ช่วยกองถ่าย ใจเย็น คอยเช็กคิวและเตือนทีมก่อนวันถ่าย' : 'บอกว่าอยากปรับอะไร เช่น พูดสั้นลง และเข้มเรื่องงบ'}">${esc(S.idea || '')}</textarea></label><div class="row"><button class="go" data-a="aiAll" ${S.sample && !S.aiOn ? '' : 'disabled'}>${S.aiOn ? 'กำลังเขียน…' : a.draft ? 'ให้ AI เขียนให้ทั้งหมด' : 'ให้ AI ปรับ'}</button>${S.undo?.id === a.id ? '<button data-a="undo">ย้อนกลับ</button>' : ''}</div>${S.sample ? '' : `<p class="mut">${esc(S.aiWhy)}</p>`}${a.draft && starters().length ? `<div class="opts"><span class="mut">เริ่มจาก</span>${starters().map(t => `<button data-a="tpl" data-v="${esc(t.key)}">${esc(t.a.name)}</button>`).join('')}</div>` : ''}</div>`;
+const pAi = a => `<div class="ai"><label class="f" for="idea">AI Prompt<textarea id="idea" maxlength="1500" placeholder="บอกว่าอยากปรับอะไร เช่น พูดสั้นลง และเข้มเรื่องงบ">${esc(S.idea || '')}</textarea></label><div class="row"><button class="go" data-a="aiAll" ${S.sample && !S.aiOn ? '' : 'disabled'}>${S.aiOn ? 'กำลังเขียน…' : 'ให้ AI ปรับ'}</button>${S.undo?.id === a.id ? '<button data-a="undo">ย้อนกลับ</button>' : ''}</div>${S.sample ? '' : `<p class="mut">${esc(S.aiWhy)}</p>`}</div>`;
 const seg = (key, o, v) => `<div class="seg">${Object.entries(o).map(([k, [n, d]]) => `<button data-a="set" data-k="${key}" data-v="${k}" aria-pressed="${k === v}">${n}<small>${d}</small></button>`).join('')}</div>`;
 const pBase = a => `<label class="f" for="name">ชื่อ<input id="name" data-f="name" maxlength="40" value="${esc(a.name)}" placeholder="ตั้งชื่อ agent"></label>
   <label class="f" for="role">หน้าที่<textarea id="role" data-f="role" maxlength="1500" placeholder="ทำอะไร ให้ใคร และผลลัพธ์ที่ดีเป็นอย่างไร">${esc(a.role)}</textarea></label><div class="opts"><span class="mut">AI ช่วยเขียน</span>${[['more', 'ขยายให้ชัด'], ['short', 'ทำให้สั้น']].map(([k, n]) => `<button data-a="aiRole" data-v="${k}" ${S.sample && !S.aiOn ? '' : 'disabled'}>${n}</button>`).join('')}</div>
@@ -228,20 +227,12 @@ function pTrain(a) {
   const ex = a.train.exam;
   const dep = `<div class="seg2" role="group" aria-label="ความลึก">${Object.entries(DEPTH).map(([k, d]) => `<button data-a="set" data-k="depth" data-v="${k}" aria-pressed="${S.depth === k}">${d[0]}</button>`).join('')}</div>`, qn = mineQ(a.train.mine).length + setQ(a).length, info = `<p class="mut">${S.sample ? `${DEPTH[S.depth][1] + qn} ข้อ · ${DEPTH[S.depth][2]} รอบ · เรียก Claude ~${calls(S.depth, qn)} ครั้ง` : esc(S.aiWhy)}</p>`;
   const own = `<details class="mini" ${S.mineOpen ? 'open' : ''} id="mineD"><summary>ใส่ข้อสอบของคุณเอง${mineQ(a.train.mine).length ? ` (${mineQ(a.train.mine).length})` : ''}</summary><textarea id="mine" class="sm" aria-label="ข้อสอบของคุณเอง" maxlength="8000" placeholder="บรรทัดละข้อ เช่น ลูกค้าขอส่วนลด 30% => ส่งต่อหัวหน้าทีมขาย">${esc(a.train.mine || '')}</textarea></details>`;
-  if (a.draft) return `${dep}<div class="row"><button class="go big" id="makeT" data-a="makeT">สร้างและเริ่มเทรน</button><button id="make" data-a="make">สร้างอย่างเดียว</button></div>${info}${own}`;
   const none = S.know[a.id] && !S.know[a.id].length && !a.sets.length, d = r ? Number(r.after) - Number(r.before) : 0;
   return `${T ? `<ol class="pipe">${PIPE.map((p, i) => `<li class="${i < T.at || !on && !T.err ? 'done' : i === T.at ? 'now' : ''}">${p}</li>`).join('')}</ol><p role="status">${esc(T.msg)}</p>` : ''}
   ${on ? '<div><button data-a="stop">หยุดเทรน</button></div>' : `${r ? `<div class="score"><div><div class="num" id="after">${Number(r.after)}<small>/100</small></div></div><p>${d > 0 ? `เก่งขึ้น ${d} คะแนน จาก ${Number(r.before)}` : 'รอบล่าสุดยังไม่เก่งขึ้น จึงใช้คำสอนเดิม'}${none ? '<br>ใส่ข้อมูลก่อนจะเก่งขึ้นได้มากกว่า' : ''}</p></div>` : none ? '<p class="mut">ยังไม่มีข้อมูล</p>' : ''}${dep}<div><button class="go big" data-a="train" ${S.sample && S.know[a.id] ? '' : 'disabled'}>${a.running ? 'ทำการเทรนที่ค้างไว้ต่อ' : r ? 'เทรนต่อ' : 'เริ่มเทรน'}</button></div>${info}${own}`}
   ${!on && (r || ex.length) || ep.length ? `<details class="mini" id="trD" ${S.trOpen ? 'open' : ''}><summary>ดูรายละเอียดการเทรน</summary><div class="stack">${bars}${r && !on ? `<p class="mut">${r.wtl ? `เทียบแบบปิดชื่อ ${Number(r.test)} ข้อที่ไม่ได้ใช้ตอนเรียน: ดีขึ้น ${Number(r.wtl[0])} เท่าเดิม ${Number(r.wtl[1])} แย่ลง ${Number(r.wtl[2])}${r.drop ? ' จึงไม่ใช้คำสอนใหม่' : ''}` : `วัดจากข้อสอบ ${Number(r.test)} ข้อที่ไม่ได้ใช้ตอนเรียน`}</p>` : ''}
   ${!on && a.train.lessons.length ? `<h3>สิ่งที่เรียนรู้</h3>${a.train.lessons.map((l, i) => `<div class="file"><span>${esc(l)}</span><button class="link" data-a="delLesson" data-v="${i}">ลบ</button></div>`).join('')}` : ''}
   ${!on && ex.length ? `<h3>ข้อสอบและคำตอบ</h3>${ex.map(x => `<div class="file"><span>${esc(x.q)}<small>${esc(x.ans)}</small><small>${x.scene ? 'ฉาก: ' + esc(x.scene) + ' · ' : ''}${x.set === 'test' ? 'ข้อสอบจริง' : 'ชุดฝึก'} · ${x.score == null ? 'ไม่ได้คะแนน' : Number(x.score) + '/10'} · ${esc(x.why)}</small></span></div>`).join('')}` : ''}</div></details>` : ''}`;
-}
-
-const FILES = a => ({ ...(a.kind === 'mod' ? { mod: [slug(a) + '.mod.js', () => modJs(a)] } : {}), api: ['client.mjs', () => clientJs(a, location.origin)], json: [slug(a) + '.agent.json', () => agentJson(a)], md: ['AGENT.md', () => buildPrompt(a)] });
-function pExport(a) {
-  const k = FILES(a)[S.tab] ? S.tab : Object.keys(FILES(a))[0];
-  return `<div class="row"><button class="go" data-a="zip">ดาวน์โหลดทั้งชุด (.zip)</button><button data-a="dlJson">เฉพาะ agent.json</button></div>${tick('id="withK"', !S.noK, 'แนบข้อมูลไปด้วย', 'เอาออกถ้าจะส่งไฟล์ให้คนนอกทีม')}
-  <div class="opts">${Object.entries(FILES(a)).map(([x, f]) => `<button data-a="tab" data-v="${x}" aria-pressed="${x === k}">${f[0]}</button>`).join('')}</div><pre id="code">${esc(FILES(a)[k][1]())}</pre><button data-a="copy">คัดลอกโค้ด</button>`;
 }
 
 /* ---------- AI ช่วยเขียน ---------- */
@@ -267,14 +258,14 @@ async function chat(q) {
 const wait = (t, sig) => new Promise((ok, no) => { const x = setTimeout(ok, t); sig.addEventListener('abort', () => { clearTimeout(x); no(new DOMException('', 'AbortError')); }); });
 async function train(resume) {
   const a = cur(); if (S.train?.on) return toast('กำลังเทรนอยู่ รอให้จบก่อน'); const ctl = new AbortController(), T = S.train = { id: a.id, on: true, at: 0, msg: 'กำลังเตรียมความรู้', epochs: [], ctl, run: resume || null };
-  const upd = d => { Object.assign(T, { at: d.at, msg: d.msg, epochs: d.epochs || T.epochs }); if (S.open && S.cur === a.id && S.view === 'labs') { sec('train'); if (!T.on) { sec('export'); profile(); } } if (S.cur === a.id && mod && !mod.ov && T.on) { mod.pose = 'write'; mod.face = 'grit'; mod.until = Date.now() + 9e4; } };
+  const upd = d => { Object.assign(T, { at: d.at, msg: d.msg, epochs: d.epochs || T.epochs, phase: d.phase, round: d.round }); if (S.open && S.cur === a.id && S.view === 'labs') { sec('train'); if (!T.on) profile(); }  if (S.open && S.cur === a.id) flow.update(); if (S.cur === a.id && mod && !mod.ov && T.on) { mod.pose = 'write'; mod.face = 'grit'; mod.until = Date.now() + 9e4; } };
   upd(T); let miss = 0, r;
   try {
-    if (!resume) { if (await flush(a) === false) throw new ApiErr(0, { say: 'บันทึก agent ไม่สำเร็จ จึงยังไม่เริ่มเทรน' }); r = await api('POST', `agents/${a.id}/train`, { depth: S.depth }, ctl.signal); T.run = a.running = r.id; upd(r); } else r = { status: 'running' };
+    if (!resume) { if (await flush(a) === false) throw new ApiErr(0, { say: 'บันทึก agent ไม่สำเร็จ จึงยังไม่เริ่มเทรน' }); r = await api('POST', `agents/${a.id}/train`, { depth: S.depth, goal: !!a.raw }, ctl.signal); T.run = a.running = r.id; upd(r); } else r = { status: 'running' };
     while (r.status === 'running') { try { r = await api('POST', `agents/${a.id}/train/${T.run}`, {}, ctl.signal); miss = 0; if (r.status === 'running') upd(r); if (r.busy) await wait(3000, ctl.signal); } catch (e) { if (e.name === 'AbortError' || (e.status && e.status < 500) || ++miss > 4) throw e; await wait(3000 * miss, ctl.signal); } }
     T.on = false; a.running = null; if (r.status !== 'done') { T.err = r.status === 'failed'; return upd({ at: r.at, msg: r.status === 'failed' ? r.msg + ' ของเดิมไม่ถูกเปลี่ยน' : 'หยุดแล้ว ของเดิมไม่ถูกเปลี่ยน', epochs: r.epochs }); }
     if (r.agent) { const n = load(r.agent); a.train = n.train; a.ver = n.ver; } upd(r);
-    if (r.improved && S.open && S.view === 'labs' && S.cur === a.id) { party(); countUp($('#after'), r.before, r.after); } if (S.cur === a.id && mod) { mod.cfg = config(a); mod.until = 0; play(r.improved ? 'ok' : 'long'); }
+    if (r.improved && S.open && S.view === 'labs' && S.cur === a.id) { party(); if ($('#after')) countUp($('#after'), r.before, r.after); } if (S.cur === a.id && mod) { mod.cfg = config(a); mod.until = 0; play(r.improved ? 'ok' : 'long'); }
   } catch (e) { T.on = false; T.err = true; if (mod) mod.until = 0; if (e.name === 'AbortError') { try { await api('DELETE', `agents/${a.id}/train/${T.run}`); } catch { } a.running = null; } upd({ at: T.at, msg: aiErr(e) + (a.running ? ' กดทำต่อได้ ผลที่ทำไปแล้วยังอยู่' : ' ของเดิมไม่ถูกเปลี่ยน') }); }
 }
 
@@ -441,14 +432,14 @@ async function* pieces(f, R) { // ส่งข้อความออกมา�
   for (let o = 0; o < f.size; o += step) { const t = tail + dec.decode(await f.slice(o, o + step).arrayBuffer(), { stream: true }), c = t.lastIndexOf('\n'); if (c < 0 && t.length < 1e6) { tail = t; } else { yield c < 0 ? t : t.slice(0, c + 1); tail = c < 0 ? '' : t.slice(c + 1); } R.at((o + step) / f.size); }
   yield tail + dec.decode();
 }
-async function addKnow(name, src, bytes, R) {
+async function addKnow(name, src, bytes, R, group = '') {
   const a = cur(), ks = await know(a.id), room = PARTS - ks.length; if (room < 1) throw Error('ข้อมูลเต็มแล้ว ลบไฟล์เก่าก่อน'); if (used(a.id) + bytes > GB3) throw Error('รวมแล้วเกิน 3 GB');
   const cap = Math.min(room, 10) * 58000, hit = {}; let keep = [], len = 0, full = 0, every = 1, n = 0;
   for await (const p of src) { // ไฟล์ยาวเกินเพดาน: เก็บตัวอย่างกระจายเท่า ๆ กันทั้งไฟล์
     if (R?.stop) throw Error('หยุดอ่านแล้ว'); const c = clean(p); for (const h in c.hit) hit[h] = (hit[h] || 0) + c.hit[h]; full += c.text.length;
     for (const { text } of chunk({ name, text: c.text })) { if (n++ % every) continue; keep.push(text); len += text.length + 1; if (len > cap) { keep = keep.filter((_, i) => i % 2 === 0); every *= 2; len = keep.reduce((s, x) => s + x.length + 1, 0); } }
   }
-  const text = keep.join('\n'); if (text.length < 10) throw Error('ไม่พบข้อความ (ไฟล์สแกนอ่านไม่ได้)'); const parts = Math.ceil(text.length / 60000), file = newId();
+  const text = keep.join('\n'); if (text.length < 10) throw Error('ไม่พบข้อความ (ไฟล์สแกนอ่านไม่ได้)'); const parts = Math.ceil(text.length / 60000), file = group + newId();
   for (let i = 0; i < parts; i++) { const s = { id: newId() + i, aid: a.id, file, name: name.slice(0, 100) + (parts > 1 ? ` (${i + 1}/${parts})` : ''), text: text.slice(i * 60000, (i + 1) * 60000), hit: i ? {} : hit, size: i ? 0 : bytes, full: i ? 0 : full }; if (i) s.full = 0; else s.full = full; if (!a.draft) await postKnow(s); ks.push(s); }
 }
 const postKnow = k => api('POST', `agents/${k.aid}/knowledge`, k);
@@ -457,18 +448,12 @@ async function addFiles(fs) {
   for (const f of fs) { const R = S.reading = { name: f.name, pct: 0, at(v) { this.pct = Math.min(99, Math.round(v * 100)); const p = $('#pct'); if (p) p.textContent = this.pct + '%'; } }; if (cur() !== a) break; sec('files'); try { await addKnow(f.name, pieces(f, R), f.size, R); } catch (e) { console.warn(e); err.push(`${f.name}: ${/[ก-๙]/.test(e.message) ? e.message : 'อ่านไฟล์ไม่ได้'}`); if (R.stop) break; } }
   S.reading = null; if (cur() === a) { sec('files'); if (a.draft) left(); else { sec('train'); play('ok'); } } toast(err.length ? err.join(' · ') : 'เพิ่มข้อมูลแล้ว'); if (!err.length && S.view === 'labs' && cur() === a) party($('#drop'));
 }
-async function dl(filename, data) { try { const u = URL.createObjectURL(new Blob([data])), l = document.createElement('a'); l.href = u; l.download = filename; l.click(); setTimeout(() => URL.revokeObjectURL(u), 3e4); toast('บันทึก ' + filename + ' แล้ว'); play('ok'); const b = $('[data-a=zip],[data-a=boxDl],[data-a=acExport]'); if (b) party(b); } catch { toast('ดาวน์โหลดไม่สำเร็จ ลองใหม่อีกครั้ง'); } }
-function bundle(a) {
-  const f = Object.values(FILES(a)).map(([n, g]) => [n, g()]); if (a.kind === 'mod') f.push(['demo.html', demoHtml(a)]);
-  a.codes.forEach(c => f.push([`code/${c.name}.js`, `// ${c.side} · ${c.about.replace(/\n/g, ' ')}\n${c.code}\n`]));
-  if (!S.noK) { const c = chunks(a.id); if (c.length) f.push(['knowledge.json', JSON.stringify({ agent: a.name, chunks: c }, null, 1)]); const d = jsonl(a); if (d) f.push(['dataset.jsonl', d]); }
-  return zip(f);
-}
+async function dl(filename, data) { try { const u = URL.createObjectURL(new Blob([data])), l = document.createElement('a'); l.href = u; l.download = filename; l.click(); setTimeout(() => URL.revokeObjectURL(u), 3e4); toast('บันทึก ' + filename + ' แล้ว'); play('ok'); const b = $('[data-a=boxDl],[data-a=acExport]'); if (b) party(b); } catch { toast('ดาวน์โหลดไม่สำเร็จ ลองใหม่อีกครั้ง'); } }
 /* เพิ่ม agent ลง Collection แล้วให้ตัวละครขึ้นรูปทีละแถว */
 async function add(a) { // สร้างในฐานข้อมูลให้สำเร็จก่อน แล้วค่อยแสดงว่าสร้างแล้ว
   const ks = (S.know[a.id] || []).map(k => ({ ...k, aid: a.id })), was = a.draft; delete a.draft; Object.assign(a, { active: true, uses: 0, level: 1, next: 30, codes: [] }); try { a.ver = (await api('PUT', 'agents/' + a.id, { agent: wire(a), ver: 0 })).ver; } catch (e) { if (was) a.draft = true; toast(aiErr(e)); return false; }
   S.agents.unshift(a); S.know[a.id] = []; let bad = 0; for (const k of ks) try { await postKnow(k); S.know[a.id].push(k); } catch (e) { bad++; console.warn(e); } if (bad) toast(`สร้างแล้ว แต่ข้อมูล ${bad} ส่วนยังไม่ถูกบันทึก เพิ่มใหม่ในขั้นที่ 2`);
-  S.cur = a.id; S.view = 'labs'; S.item = null; render(); const L = $('#left'); L.classList.add('born'); setTimeout(() => L.classList.remove('born'), 1300); scrollTo({ top: 0 }); return true;
+  S.cur = a.id; S.view = 'labs'; S.item = null; render(); const L = $('#left'); L?.classList.add('born'); setTimeout(() => L?.classList.remove('born'), 1300); scrollTo({ top: 0 }); return true;
 }
 
 /* ---------- ตั้งค่าบัญชี ---------- */
@@ -507,8 +492,8 @@ const A = {
   like: async () => { const on = !S.lib.find(i => i.key === S.item)?.liked; if (await mark('like', S.item, on) && on) party($('#like')); },
   fork: async (v, b) => { const x = items().find(i => i.key === v), labs = x.uid === 'ghola'; b.disabled = true; const c = norm({ ...JSON.parse(JSON.stringify(x.a)), id: newId(), from: labs ? null : { by: x.by, name: x.a.name }, policy: { view: true, read: false, edit: false, drop: false, run: false } }, AG); if (!await add(c)) { b.disabled = false; return; } mark('copy', v, true); toast('อยู่ใน Collection แล้ว เปิดเพิ่มได้ที่สิทธิ์'); },
   openIn: v => { S.cur = v; S.undo = null; S.view = 'labs'; render(); scrollTo(0, 0); },
-  new: () => { S.cur = null; S.undo = null; render(); scrollTo(0, 0); $('#idea').focus({ preventScroll: true }); }, make: async () => { const a = S.draft; if (!a.name.trim() || !a.role.trim() || S.making) return; S.making = true; ['#make', '#makeT'].forEach(q => $(q) && ($(q).disabled = true)); try { if (!await add(a)) { ready2(); return; } S.draft = fresh(); S.know[S.draft.id] = []; S.undo = null; await makeKey(a, 'หลัก', { scopes: ['*'] }); return true; } finally { S.making = false; } },
-  tpl: v => { const a = cur(), t = JSON.parse(JSON.stringify(starters().find(x => x.key === v).a)); snap(a); apply(a, t); right(); left(); }, aiAll, aiRole, undo: () => { const a = cur(); Object.assign(a, S.undo.v); S.undo = null; right(); touch(true); },
+  new: () => { S.nf = null; S.cur = null; S.undo = null; render(); scrollTo(0, 0); $('#nfIdea')?.focus({ preventScroll: true }); },
+  aiAll, aiRole, undo: () => { const a = cur(); Object.assign(a, S.undo.v); S.undo = null; right(); touch(true); },
   edit: v => { if (v === S.cur) return; S.cur = v; S.undo = null; render(); scrollTo(0, 0); }, dup: async v => { const a = S.agents.find(x => x.id === v), c = norm({ ...JSON.parse(JSON.stringify(a)), id: newId(), name: a.name.slice(0, 34) + ' สำเนา', keys: [] }, AG), src = await know(v), m = {}; S.know[c.id] = src.map((k, i) => ({ ...k, id: newId() + i, file: m[k.file] ||= newId(), aid: c.id })); if (!await add(c)) return; try { for (const x of a.codes) c.codes = (await api('POST', `agents/${c.id}/codes`, x)).codes; toast('ทำสำเนาแล้ว'); } catch (e) { toast('ทำสำเนาแล้ว แต่โค้ดยังไม่ครบ: ' + aiErr(e)); } },
   del: async v => { if (S.del !== v) { S.del = v; return shelf(); } S.del = null; const pub = isPub(v); if (S.train?.id === v && S.train.on) S.train.ctl.abort(); clearTimeout(pend[v]); delete pend[v]; await chain['a' + v]; try { await api('DELETE', 'agents/' + v); } catch (e) { return toast(aiErr(e)); } failed.delete('a' + v); note(); S.agents = S.agents.filter(a => a.id !== v); delete S.know[v]; if (pub) subLib(); if (S.cur === v) S.cur = null; render(); toast('ลบแล้ว'); },
   pickImport: () => $('#imp').click(), unshare: async v => { if (await unshare(v)) { toast('เป็นส่วนตัวแล้ว'); S.item = null; render(); } },
@@ -517,7 +502,7 @@ const A = {
   pubA: async (v, b) => { b.disabled = true; const a = S.agents.find(x => x.id === v), l = $('#withL').checked, t = $('#desc').value; a.desc = t; let ok = false; try { if (await save(a, true) !== false) { await api('PUT', `agents/${v}/public`, { desc: t, lessons: l }); await subLib(); ok = true; } } catch (e) { toast(aiErr(e)); } if (ok) { A.keyDone(); toast('อยู่ใน Community แล้ว 🎉'); party(); play('ok'); } else b.disabled = false; },
   visS: async v => { const [on, id] = v.split('|'), s = setBy(id); if (on === '0') { if (pubSet(id) && await unpubSet(id)) toast('เป็นส่วนตัวแล้ว'); return; } const n = (await rowsOf(id)).filter(r => r[1] && r[2]).length; askPub(`ทำ ${esc(s.name)} เป็น Public`, `<p>ทุกคนที่มีบัญชีจะอ่านและคัดลอกข้อความกับ label ทั้ง ${n.toLocaleString()} แถวที่ตรวจแล้วได้ พร้อมชื่อ “${esc(S.profile.handle)}”</p><p class="warn">ตรวจก่อนว่าไม่มีข้อมูลลูกค้าหรือความลับ ระบบปิดอีเมล เบอร์ และ key ให้แล้ว แต่ไม่รู้จักชื่อคนหรือชื่อบริษัท</p>`, 'pubS', id); },
   pubS: async (v, b) => { b.disabled = true; if (await pubSetNow(setBy(v))) { A.keyDone(); toast('อยู่ใน Library สาธารณะแล้ว 🎉'); party(); } else b.disabled = false; },
-  col: v => { S.col = v; S.del = null; render(); pop($(`[data-a=col][data-v="${v}"]`)); if (innerWidth < 861) $('#dash').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); }, brief: () => brief(), makeT: async () => { if (await A.make() && S.sample) train(); },
+  col: v => { S.col = v; S.del = null; render(); pop($(`[data-a=col][data-v="${v}"]`)); if (innerWidth < 861) $('#dash').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); }, brief: () => brief(),
   useSet: async v => { const a = cur(); a.sets = a.sets.includes(v) ? a.sets.filter(x => x !== v) : a.sets.length < 6 ? [...a.sets, v] : (toast('ใช้ได้สูงสุด 6 ชุดต่อ agent'), a.sets); await rowsOf(v).catch(() => toast('โหลดชุดข้อมูลไม่สำเร็จ')); save(a); sec('files'); sec('train'); ready2(); pop($(`[data-a=useSet][data-v="${v}"]`)); },
   setOpen: v => { S.set = v; S.setP = 0; S.setF = ''; render(); scrollTo(0, 0); }, setBack: () => { S.set = null; S.delS = null; render(); }, setPg: v => { S.setP = +v; render(); }, setFile: () => $('#setf').click(), setAi: () => setAi(),
     setFork: async () => { const s = setBy(S.set); try { await newSet(s.name, s.desc, (await rowsOf(S.set)).map(r => [r[0], r[1]]), { by: s.by, name: s.name }); } catch (e) { toast(e.message); } }, setOk: () => { S.rows[S.set].forEach(r => { if (r[1]) r[2] = 1; }); S.setF = ''; saveSet(setBy(S.set), true); render(); party($('.dhead')); toast('ยืนยันแล้ว ใช้เทรนได้'); },
@@ -530,19 +515,20 @@ const A = {
   pickFile: () => $('#file').click(), stopRead: () => S.reading && (S.reading.stop = true), addText: async () => { const t = $('#paste').value, a = cur(); if (!t.trim()) return toast('ยังไม่มีข้อความ'); try { await addKnow('ข้อความที่วาง', (async function* () { yield t; })(), new Blob([t]).size); sec('files'); if (a.draft) left(); else sec('train'); } catch (e) { toast(e.message); } },
   delKnow: async v => { const a = cur(), f = S.know[a.id].find(k => (k.file || k.id) === v); if (!a.draft) try { await api('DELETE', `agents/${a.id}/knowledge?file=${encodeURIComponent(f.file)}`); } catch (e) { return toast(aiErr(e)); } S.know[a.id] = S.know[a.id].filter(k => (k.file || k.id) !== v); sec('files'); if (a.draft) left(); else sec('train'); },
   train: () => train(cur().running), stop: () => S.train.ctl.abort(), delLesson: v => { cur().train.lessons.splice(+v, 1); touch(); sec('train'); },
-  tab: v => { S.tab = v; sec('export'); }, copy: async () => { try { await navigator.clipboard.writeText($('#code').textContent); toast('คัดลอกแล้ว'); pop($('[data-a=copy]')); } catch { getSelection().selectAllChildren($('#code')); toast('เลือกโค้ดไว้ให้แล้ว กดคัดลอกจากแป้นพิมพ์'); } }, keyNew: () => { const a = cur(), name = $('#kname').value.trim() || $('#kname').placeholder, days = +$('#kexp').value; if (S.keyT === 'page') { const o = $('#korg').value.split(/[\s,]+/).filter(Boolean); if (!o.length) return toast('ใส่เว็บที่อนุญาตก่อน'); return makeKey(a, name, { origins: o, cap: +$('#kcap').value, days }); } const sc = $$('[data-sc]').filter(x => x.checked).map(x => x.dataset.sc); return makeKey(a, name, { scopes: sc.length ? sc : ['*'], days }); }, keyT: v => { S.keyT = v; sec('api'); },
+  keyNew: () => { const a = cur(), name = $('#kname').value.trim() || $('#kname').placeholder, days = +$('#kexp').value; if (S.keyT === 'page') { const o = $('#korg').value.split(/[\s,]+/).filter(Boolean); if (!o.length) return toast('ใส่เว็บที่อนุญาตก่อน'); return makeKey(a, name, { origins: o, cap: +$('#kcap').value, days }); } const sc = $$('[data-sc]').filter(x => x.checked).map(x => x.dataset.sc); return makeKey(a, name, { scopes: sc.length ? sc : ['*'], days }); }, keyT: v => { S.keyT = v; sec('api'); },
   active: async v => { const [on, id] = v.split('|'), a = S.agents.find(x => x.id === id); try { a.active = (await api('PUT', `agents/${id}/active`, { on: on === '1' })).active; if (S.view === 'collection') collection($('#main')); toast(a.active ? 'เปิดใช้งานแล้ว' : 'ปิดแล้ว ทุกที่ที่เชื่อมไว้จะเรียกตัวนี้ไม่ได้'); } catch (e) { toast(aiErr(e)); } },
-  newA: () => { S.cur = null; S.undo = null; S.view = 'labs'; render(); scrollTo(0, 0); $('#idea')?.focus({ preventScroll: true }); }, keysOf: v => { S.cur = v; S.undo = null; S.view = 'labs'; S.more = true; S.os.add('api'); render(); $('[data-sec=api]')?.scrollIntoView({ block: 'start' }); },
+  newA: () => { S.nf = null; S.cur = null; S.undo = null; S.view = 'labs'; render(); scrollTo(0, 0); $('#nfIdea')?.focus({ preventScroll: true }); }, keysOf: v => { S.nf = null; S.cur = v; S.undo = null; S.view = 'labs'; S.more = true; S.os.add('api'); render(); $('[data-sec=api]')?.scrollIntoView({ block: 'start' }); },
   codeSave: () => codeSave(), codeRun: (v, b) => codeRun(b), codeSide: v => { S.code.side = v; S.codeOpen = true; sec('files'); }, codeEdit: v => { const a = cur(), c = a.codes.find(x => x.id === v); S.code = { id: a.id, name: c.name, about: c.about, side: c.side, code: c.code }; S.codeOpen = true; sec('files'); $('#ccode').focus(); }, codeDel: async v => { const a = cur(); try { a.codes = (await api('DELETE', `agents/${a.id}/codes/${v}`)).codes; S.codeOpen = true; sec('files'); } catch (e) { toast(aiErr(e)); } },
   keyOff: async v => { const a = cur(); try { a.keys = (await api('DELETE', `agents/${a.id}/keys/${v}`)).keys; sec('api'); } catch (e) { toast(aiErr(e)); } }, keyCopy: async () => { try { await navigator.clipboard.writeText($('#secret').value); toast('คัดลอก key แล้ว'); party($('[data-a=keyCopy]')); } catch { $('#secret').select(); toast('เลือกไว้ให้แล้ว กดคัดลอกจากแป้นพิมพ์'); } }, keyDone: () => { $('#keyDlg').close(); $('#keyDlg').innerHTML = ''; }, apiTry: (_, b) => apiTry(b),
   findSrc: (_, b) => findSrc(b), addSrc,   acLook: async (v, b) => { const k = b.dataset.k, n = $('#acName').value; if (await setProfile({ look: { ...S.profile.look, [k]: v } })) { account($('#main')); $('#acName').value = n; $(`[data-a=acLook][data-v="${v}"]`)?.focus({ preventScroll: true }); } }, acIdle: async v => { if (await setProfile({ idle: +v })) { idleReset(); render(); } }, acKey: async v => { const [i, k] = v.split('|'), a = S.agents.find(x => x.id === i); try { a.keys = (await api('DELETE', `agents/${i}/keys/${k}`)).keys; render(); toast('ยกเลิก key แล้ว'); } catch (e) { toast(aiErr(e)); } }, acExport: accExport, acDelAsk: () => { S.accDel = true; render(); $('#acDel').focus(); }, acDelNo: () => { S.accDel = false; render(); },
-  zip: () => { const a = cur(); dl(slug(a) + '.zip', bundle(a)); }, dlJson: () => { const a = cur(); dl(slug(a) + '.agent.json', agentJson(a)); },
 };
+const flow = newAgentFlow({ S, $, $$, esc, api, askAi, aiErr, toast, party, calm, cur, save, add, train, render: () => render(), signIn, wire, fresh, load, know, files, addKnow, pieces, setBy, rowsOf, parseSet, cleanRows, meta, paint, power, placesOf, leave: () => { S.nf = null; S.view = 'collection'; render(); } });
+Object.assign(A, flow.actions);
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) { if (b.dataset.a !== 'del' && S.del) S.del = null; if (b.dataset.a !== 'setDel') S.delS = null; A[b.dataset.a]?.(b.dataset.v, b); } });
 document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'fIn') return signGo(e.target); if (['fProfile', 'fDel'].includes(e.target.id)) accSubmit(e.target); if (e.target.id === 'askF') { const q = $('#q').value.trim(); $('#q').value = ''; chat(q); } });
-document.addEventListener('toggle', e => { if (e.target.id === 'more') S.more = e.target.open; if (e.target.id === 'trD') S.trOpen = e.target.open; if (e.target.id === 'mineD') S.mineOpen = e.target.open; if (e.target.id === 'codeD') S.codeOpen = e.target.open; const k = e.target.dataset?.sec; if (k) { e.target.open ? S.os.add(k) : S.os.delete(k); if (k === 'export' && e.target.open) sec('export'); } }, true);
+document.addEventListener('toggle', e => { if (e.target.id === 'more') S.more = e.target.open; if (e.target.id === 'trD') S.trOpen = e.target.open; if (e.target.id === 'mineD') S.mineOpen = e.target.open; if (e.target.id === 'codeD') S.codeOpen = e.target.open; const k = e.target.dataset?.sec; if (k) { e.target.open ? S.os.add(k) : S.os.delete(k); } }, true);
 document.addEventListener('input', e => {
-  const t = e.target; if (t.id === 'find') { S.q = t.value; return grid(); } if (t.id === 'idea') { S.idea = t.value; return; } if (t.id === 'topic') { S.topic = t.value; return; } if (t.id === 'withK') { S.noK = !t.checked; return; } if (t.dataset.c && S.code) { S.code[t.dataset.c] = t.value; return; } if (t.id === 'cin' && S.code) { S.code.input = t.value; return; } if (!S.open || S.view !== 'labs') return; const a = cur();
+  const t = e.target; if (t.id === 'find') { S.q = t.value; return grid(); } if (t.id === 'idea') { S.idea = t.value; return; } if (t.id === 'topic') { S.topic = t.value; return; } if (t.dataset.c && S.code) { S.code[t.dataset.c] = t.value; return; } if (t.id === 'cin' && S.code) { S.code.input = t.value; return; } if (!S.open || S.view !== 'labs') return; const a = cur();
   if (t.id === 'mine') { a.train.mine = t.value; save(a); return; }
   if (t.id === 'setname' || t.id === 'setdesc') return;
   if (t.id === 'strict') { a.strict = t.checked; touch(); return; } if (t.id === 'person') { a.person = t.value; touch(); sec('who'); $('#person').focus(); return; }
