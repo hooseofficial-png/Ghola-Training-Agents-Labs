@@ -13,9 +13,9 @@ export function newAgentFlow(d) {
     const f = F();
     if (a.draft) return f.step === 'ask' ? 'ask' : 'idea';
     if (a.raw) return f.id === a.id && ['ask', 'data', 'train'].includes(f.step) ? f.step : a.running || a.train.runs.length || S.train?.id === a.id ? 'train' : 'data';
-    return f.step === 'api' ? 'api' : 'show';
+    return f.id === a.id && ['api', 'train'].includes(f.step) ? f.step : 'show';
   };
-  const active = a => a.draft || a.raw || (S.nf?.id === a.id && ['show', 'api'].includes(S.nf.step));
+  const active = a => a.draft || a.raw || (S.nf?.id === a.id && ['show', 'api', 'train'].includes(S.nf.step));
   const go = step => { const a = cur(), f = F(); f.step = step; f.id = a.draft ? null : a.id; d.render(); scrollTo(0, 0); };
 
   /* ---------- ตัวละคร: สีเทาและมีเครื่องหมาย ? จนกว่าจะเสร็จ ---------- */
@@ -135,10 +135,54 @@ export function newAgentFlow(d) {
   /* ---------- ขั้นที่ 3: วงเทรน Objective → Plan → Execute → Evaluate → ผ่านเกณฑ์? ---------- */
   const NODES = [['Objective', 50, 18], ['Plan', 50, 86], ['Execute', 79.3, 150], ['Evaluate', 76.5, 259], ['ผ่านเกณฑ์?', 50, 306], ['Save Result', 50, 374]];
   const AT = { exam: 0, answer: 0, judge: 0, learn: 1, try: 2, duel: 3, tryTest: 4, duelTest: 4 }, ARC = [0, 0, 125, 240, 346, 346], POSE = ['look', 'write', 'walk', 'scan', 'look', 'idle'];
-  const trainView = () => `<div class="nf-train"><h1 id="nfTH"></h1>
+  const trainView = () => `<div class="nf-train"><section class="nf-left" aria-label="วงเทรน"><h1 id="nfTH"></h1>
     <div class="nf-loop" id="nfLoop"><svg viewBox="0 0 340 392" aria-hidden="true"><g fill="none" stroke="var(--line)" stroke-width="6"><path d="M170 30V80"/><circle cx="170" cy="196" r="110"/></g><circle id="nfArc" cx="170" cy="196" r="110" fill="none" stroke="var(--ink)" stroke-width="6" stroke-dasharray="0 700" transform="rotate(-90 170 196)"/><rect id="nfDot" x="165" y="81" width="10" height="10" fill="var(--vio)"/><path id="nfSaveLine" d="M170 312V362" fill="none" stroke="var(--line)" stroke-width="6"/></svg>
       ${ghostTag('mid')}<ol>${NODES.map(([t, x, y], i) => `<li data-n="${i}" style="left:${x}%;top:${y}px" class="${i === 4 ? 'gate' : ''}">${t}</li>`).join('')}</ol><span class="nf-no">ยังไม่ผ่าน</span><span class="nf-yes">ผ่าน</span></div>
-    <p class="mut" role="status" id="nfMsg3"></p><div class="nf-rounds" id="nfRounds"></div><div class="nf-actions" id="nfActs"></div></div>`;
+    <p class="mut" id="nfMsg3"></p><div class="nf-rounds" id="nfRounds"></div><div class="nf-actions" id="nfActs"></div></section>
+    <section class="nf-right" aria-label="กิจกรรมและทดสอบ"><div class="nf-tabs" role="group" aria-label="มุมมอง"><button data-a="nfTab" data-v="feed" id="nfTabFeed">กิจกรรม</button><button data-a="nfTab" data-v="try" id="nfTabTry">ลองใช้</button></div>
+      <div class="nf-pane" id="nfFeedPane"><ol class="nf-feed" id="nfFeed" aria-label="กิจกรรมการเทรน"></ol><p class="nf-now" id="nfNow" role="status"></p></div>
+      <div class="nf-pane" id="nfTryPane"><div class="nf-log nf-sand" id="nfSand" aria-live="polite"></div>
+        <form id="nfSay" class="nf-input"><textarea id="nfQ" rows="1" aria-label="ข้อความถึง agent" maxlength="4000" placeholder="ถาม หรือสั่งงาน"></textarea><button class="go nf-ic" aria-label="ส่ง">↑</button></form></div></section></div>`;
+
+  /* ---------- กิจกรรมสด: มาจากขั้นที่ server ทำเสร็จจริง ---------- */
+  const clock = t => new Date(t).toLocaleTimeString('th-TH', { hour12: false });
+  const row = e => `<li class="pop"><div><b>${esc(e.tag)}</b>${e.at ? `<time>${clock(e.at)}</time>` : ''}${e.score ? `<strong>${esc(e.score)}</strong>` : ''}</div><p>${esc(e.text)}</p>${e.sub ? `<p class="mut">${esc(e.sub)}</p>` : ''}</li>`;
+  const past = a => a.train.exam.filter(x => x.score != null).map(x => ({ tag: x.set === 'test' ? 'ข้อสอบจริง' : 'ข้อฝึก', text: x.q, sub: x.ans, score: `${x.score}/10` }));
+  function paintFeed(a, T) {
+    const list = T?.feed.length ? T.feed : T?.on ? [] : past(a), box = $('#nfFeed'), sig = `${a.id}:${T?.feed.length ? T.run : 'past'}`;
+    if (box.dataset.sig !== sig || box.childElementCount > list.length) { box.dataset.sig = sig; box.innerHTML = ''; }
+    const fresh = list.slice(box.childElementCount); if (fresh.length) { const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80; box.insertAdjacentHTML('beforeend', fresh.map(row).join('')); if (stick) box.scrollTop = 1e7; }
+    now(a);
+  }
+  function now(a) {
+    const e = $('#nfNow'), T = S.train?.id === a.id ? S.train : null; if (!e) return false;
+    if (!T?.on) { e.textContent = $('#nfFeed').childElementCount ? '' : 'กดเริ่มเทรน แล้วสิ่งที่ agent ทำจะขึ้นตรงนี้'; return false; }
+    if (!e.firstElementChild) e.innerHTML = '<span class="nf-typing" aria-hidden="true"><i></i><i></i><i></i></span><span></span><time aria-hidden="true"></time>';
+    if (e.children[1].textContent !== T.msg) e.children[1].textContent = T.msg;
+    e.children[2].textContent = Math.round((Date.now() - T.since) / 1000) + ' วิ';
+    return true;
+  }
+  let timer; // นับวินาทีของขั้นที่กำลังรอ
+  function tick(a) { clearInterval(timer); timer = setInterval(() => { if (!here() || cur() !== a || !now(a)) clearInterval(timer); }, 1000); }
+
+  /* ---------- ลองใช้: คุยกับ agent ตัวจริงผ่าน server ---------- */
+  const TRIES = ['แนะนำตัวหน่อย', 'ตอนนี้คุณช่วยอะไรได้บ้าง', 'ร่างข้อความแจ้งทีมให้หน่อย'];
+  const talk = a => (S.talk[a.id] ||= []);
+  function paintSand(a) {
+    const box = $('#nfSand'); if (!box) return; const T = talk(a), busy = F().saying === a.id;
+    box.innerHTML = (T.length ? '' : S.sample ? `<p class="mut">ลองถามหรือสั่งงาน ${esc(a.name)} ได้เลย ใช้เครดิตเหมือนใช้งานจริง</p><div class="nf-chips stagger">${TRIES.map(t => `<button data-a="nfTry" data-v="${t}">${t}</button>`).join('')}</div>` : `<p class="mut">${esc(S.aiWhy)}</p>`)
+      + T.map((m, i) => `<p class="${m.me ? 'me' : 'ai'} ${m.bad ? 'bad' : ''} ${i >= T.length - 1 && F().said ? 'pop' : ''}">${esc(m.t)}</p>`).join('') + (busy ? '<span class="nf-typing" role="status" aria-label="กำลังตอบ"><i></i><i></i><i></i></span>' : '');
+    box.scrollTop = 1e7; F().said = false;
+    $('#nfQ').disabled = !S.sample; $('#nfSay button').disabled = !S.sample || !!F().saying;
+  }
+  async function say(q) {
+    const a = cur(), f = F(); q = q.trim(); if (!q || f.saying || !S.sample) return;
+    const T = talk(a), old = T.filter(m => !m.bad).slice(-8).map(({ me, t }) => ({ me, t }));
+    T.push({ me: 1, t: q }); f.saying = a.id; f.said = true; if ($('#nfQ')) $('#nfQ').value = ''; paintSand(a);
+    try { T.push({ t: (await askAi('chat', { agent: a.id, q, old })).text }); } catch (e) { T.push({ t: aiErr(e), bad: 1 }); }
+    F().saying = null; F().said = true; if (here() && cur() === a) paintSand(a);
+  }
+
   function paintTrain(a) {
     if (!$('#nfLoop')) return;
     const T = S.train?.id === a.id ? S.train : null, run = a.train.runs[0], on = !!T?.on, passed = !on && !!run && run.after >= PASS;
@@ -151,11 +195,19 @@ export function newAgentFlow(d) {
     $('#nfMsg3').textContent = T?.msg && (on || T.err) ? T.msg : run ? `สอบ ${run.test} ข้อที่ไม่เคยใช้ตอนเรียน ได้ ${run.after}/100 (ก่อนเทรน ${run.before}) · เกณฑ์ ${PASS}` : S.sample ? `เกณฑ์ผ่าน ${PASS}/100 ลองสูงสุด 5 รอบ` : S.aiWhy;
     const have = $$('#nfRounds>div').length;
     $('#nfRounds').innerHTML = ep.map((e, i) => `<div class="${e.keep === false ? 'no' : ''} ${i >= have ? 'pop' : ''}"><span>รอบ ${Number(e.n)}<br>${e.score >= PASS ? 'ผ่านชุดฝึก' : e.keep === false ? 'ไม่ใช้' : 'ยังไม่ผ่าน'}</span><strong>${Number(e.score) || 0}</strong></div>`).join('');
-    const why = on ? '' : passed ? '<button class="go big pop" data-a="nfFinish">เสร็จสิ้น</button>'
+    const why = on ? '' : !a.raw ? `<button class="go big" data-a="nfShow">กลับไปหน้าเปิดตัว</button>${S.sample ? '<button data-a="nfTrain">เทรนอีกรอบ</button>' : ''}` : passed ? '<button class="go big pop" data-a="nfFinish">เสร็จสิ้น</button>'
       : !S.sample ? '<button class="go big" data-a="nfFinish">เปิดตัวโดยยังไม่เทรน</button>'
         : run ? `<button class="go big" data-a="nfTrain">เทรนอีกรอบ</button><button data-a="nfMore">เพิ่มข้อมูล</button><button class="link" data-a="nfFinish">เสร็จสิ้นทั้งที่ยังไม่ผ่าน</button>`
           : `<button class="go big" data-a="nfTrain">${a.running ? 'ทำต่อ' : 'เริ่มเทรน'}</button><button class="link" data-a="nfFinish">ข้ามการเทรน</button>`;
     $('#nfActs').innerHTML = on ? '<button data-a="stop">หยุดเทรน</button><button class="go big" disabled>เสร็จสิ้น</button>' : why;
+    // เทรนจบแล้วสลับไปช่องลองใช้ให้เอง · ระหว่างเทรนดูได้แค่กิจกรรม
+    const f = F(), canTry = !on && (!!run || !a.raw);
+    if (f.wasOn && !on && !T?.err) f.tab = 'try';
+    if (on && !f.wasOn) { f.tab = 'feed'; tick(a); }
+    f.wasOn = on; if (!canTry) f.tab = 'feed'; else f.tab ||= 'try';
+    for (const [k, id] of [['feed', 'Feed'], ['try', 'Try']]) { $(`#nfTab${id}`).setAttribute('aria-pressed', f.tab === k); $(`#nf${id}Pane`).hidden = f.tab !== k; }
+    $('#nfTabTry').disabled = !canTry;
+    paintFeed(a, T); if (f.tab === 'try') paintSand(a);
   }
 
   /* ---------- ขั้นที่ 4: หน้าตาจริงและคะแนน ---------- */
@@ -186,7 +238,7 @@ export function newAgentFlow(d) {
       <section aria-label="คะแนน"><div><input id="nfName" class="nf-name" aria-label="ชื่อ agent" maxlength="40" value="${esc(a.name)}"><p class="mut">${esc(a.tag)}</p></div>
       <div class="nf-score"><div><strong data-to="${s.total ?? ''}">${s.total ?? '–'}</strong><span>คะแนน Agentics</span></div><div>${[['ความแน่นของข้อมูล', s.density], ['ความแม่นยำ', s.acc]].map(([t, v]) => `<div><p><span>${t}</span><b>${v == null ? 'ยังไม่ได้สอบ' : v + '%'}</b></p><i><i style="width:${v ?? 0}%"></i></i></div>`).join('')}</div></div>
       <h2>คุณสมบัติ</h2><div class="nf-traits">${s.traits.map(([t, v], row) => `<div role="img" aria-label="${t} ${v == null ? 'ยังไม่ได้วัด' : v + ' จาก 100'}"><span>${t}</span><span>${v == null ? '<em class="mut">ยังไม่ได้วัด</em>' : Array.from({ length: 10 }, (_, i) => `<i class="${i < Math.round(v / 10) ? 'on' : ''}" style="--c:${a.look.body};--d:${(row * 2 + i) * 30}ms"></i>`).join('')}</span></div>`).join('')}</div>
-      <div class="nf-actions start"><button class="go big" data-a="nfApi">ส่งออกเป็น API</button><button data-a="nfMore">เพิ่มข้อมูล</button><button class="link" data-a="nfEditor">ตั้งค่าเพิ่มเติม</button></div></section></div>`;
+      <div class="nf-actions start"><button class="go big" data-a="nfApi">ส่งออกเป็น API</button><button data-a="nfToTrain">ลองคุย</button><button data-a="nfMore">เพิ่มข้อมูล</button><button class="link" data-a="nfEditor">ตั้งค่าเพิ่มเติม</button></div></section></div>`;
   };
   function countScore() { const e = $('.nf-score strong'); const to = +e?.dataset.to; if (!e?.dataset.to || calm()) return; const t0 = performance.now(), f = t => { const k = Math.min(1, (t - t0) / 900); e.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1 && e.isConnected) requestAnimationFrame(f); }; e.textContent = '0'; requestAnimationFrame(f); }
 
@@ -226,7 +278,7 @@ export function newAgentFlow(d) {
     const view = step === 'idea' ? idea() : step === 'ask' ? chat(a) : step === 'data' ? data(a) : step === 'train' ? trainView() : step === 'show' ? reveal(a) : apiView(a);
     M.innerHTML = `<div class="nf ${f.shown === key ? '' : 'nf-in'}" data-step="${step}">${head(step)}${view}</div>`;
     $$('canvas[data-ghost]', M).forEach(ghost); d.paint(M);
-    if (step === 'train') paintTrain(a);
+    if (step === 'train') { if (f.tabFor !== a.id) { f.tabFor = a.id; f.tab = null; f.wasOn = false; } if (S.train?.id === a.id && S.train.on) f.wasOn = false; paintTrain(a); }
     if (step === 'show' && f.shown !== key) countScore();
     const log = $('#nfLog'); if (log) log.scrollTop = 1e6;
     if ($('#nfMsg') && typed) $('#nfMsg').value = typed;
@@ -240,11 +292,14 @@ export function newAgentFlow(d) {
     nfOpt: v => reply(v),
     nfEdit: k => { const a = cur(), f = F(); if (f.typing || f.making) return; if (!a.draft && f.loaded !== a.id) { f.loaded = a.id; f.idea = a.intake?.idea || a.role; f.ans = { ...a.intake, name: a.name }; delete f.ans.idea; f.log = []; f.qs = null; } f.step = 'ask'; f.id = a.draft ? null : a.id; f.redo = k; push({ t: question(k).q }); d.render(); $('#nfMsg')?.focus(); },
     nfConfirm: () => confirmAnswers(),
-    nfBack: () => { const a = cur(), f = F(), s = stepOf(a); clearTimeout(f.timer); f.typing = false; f.busy = false; if (s === 'ask') { if (a.draft) go('idea'); else go('data'); } else if (s === 'data') actions.nfEdit('name'); else if (s === 'train') go('data'); else if (s === 'show') { d.leave(); } else go('show'); },
-    nfToTrain: () => go('train'),
+    nfBack: () => { const a = cur(), f = F(), s = stepOf(a); clearTimeout(f.timer); f.typing = false; f.busy = false; if (s === 'ask') { if (a.draft) go('idea'); else go('data'); } else if (s === 'data') actions.nfEdit('name'); else if (s === 'train') go(a.raw ? 'data' : 'show'); else if (s === 'show') { d.leave(); } else go('show'); },
+    nfToTrain: () => { if (!cur().raw) F().tab = 'try'; go('train'); },
     nfMore: () => { const a = cur(); if (!a.raw) return actions.nfEditor(); go('data'); },
     nfTrain: () => { S.depth = 'deep'; train(cur().running); },
     nfFinish: () => finish(),
+    nfTab: v => { F().tab = v; paintTrain(cur()); if (v === 'try') $('#nfQ')?.focus(); },
+    nfTry: v => say(v),
+    nfShow: () => go('show'),
     nfDice: () => { const a = cur(); a.look = randomLook(); save(a); F().spin = true; show(); spin(a); },
     nfLook: (v, b) => { const a = cur(), k = b.dataset.k; a.look = { ...a.look, [k]: v }; save(a); show(); },
     nfApi: () => { go('api'); if (F().secretFor === cur().id) watch(cur()); },
@@ -255,9 +310,10 @@ export function newAgentFlow(d) {
     nfDel: async v => { const a = cur(); try { await api('DELETE', `agents/${a.id}/knowledge?file=${encodeURIComponent(v)}`); S.know[a.id] = S.know[a.id].filter(k => (k.file || k.id) !== v); show(); } catch (e) { toast(aiErr(e)); } },
     nfUnset: async v => { const a = cur(); a.sets = a.sets.filter(x => x !== v); await save(a, true); show(); },
   };
-  document.addEventListener('submit', e => { if (e.target.id === 'nfStart') start(); else if (e.target.id === 'nfReply') reply($('#nfMsg').value); });
+  document.addEventListener('submit', e => { if (e.target.id === 'nfStart') start(); else if (e.target.id === 'nfReply') reply($('#nfMsg').value); else if (e.target.id === 'nfSay') say($('#nfQ').value); });
   document.addEventListener('input', e => { if (e.target.id === 'nfIdea') { F().idea = e.target.value; $('#nfStart button').disabled = !e.target.value.trim(); } });
   document.addEventListener('keydown', e => { if (e.target.id === 'nfIdea' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); start(); } });
+  document.addEventListener('keydown', e => { if (e.target.id === 'nfQ' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); say(e.target.value); } });
   document.addEventListener('change', e => {
     const t = e.target; if (t.dataset.group && t.files.length) { upload([...t.files], t.dataset.group); t.value = ''; }
     if (t.id === 'nfName') { const a = cur(), v = t.value.trim().slice(0, 40); if (v) { a.name = v; save(a); } else t.value = a.name; }

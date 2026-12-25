@@ -257,8 +257,8 @@ async function chat(q) {
 /* เทรน: server ออกข้อสอบ สอบ และตรวจ หน้านี้สั่งทำขั้นต่อไปและแสดงผลเท่านั้น */
 const wait = (t, sig) => new Promise((ok, no) => { const x = setTimeout(ok, t); sig.addEventListener('abort', () => { clearTimeout(x); no(new DOMException('', 'AbortError')); }); });
 async function train(resume) {
-  const a = cur(); if (S.train?.on) return toast('กำลังเทรนอยู่ รอให้จบก่อน'); const ctl = new AbortController(), T = S.train = { id: a.id, on: true, at: 0, msg: 'กำลังเตรียมความรู้', epochs: [], ctl, run: resume || null };
-  const upd = d => { Object.assign(T, { at: d.at, msg: d.msg, epochs: d.epochs || T.epochs, phase: d.phase, round: d.round }); if (S.open && S.cur === a.id && S.view === 'labs') { sec('train'); if (!T.on) profile(); }  if (S.open && S.cur === a.id) flow.update(); if (S.cur === a.id && mod && !mod.ov && T.on) { mod.pose = 'write'; mod.face = 'grit'; mod.until = Date.now() + 9e4; } };
+  const a = cur(); if (S.train?.on) return toast('กำลังเทรนอยู่ รอให้จบก่อน'); const ctl = new AbortController(), T = S.train = { id: a.id, on: true, at: 0, msg: 'กำลังเตรียมความรู้', epochs: [], feed: [], since: Date.now(), ctl, run: resume || null };
+  const upd = d => { Object.assign(T, { at: d.at, msg: d.msg, epochs: d.epochs || T.epochs, phase: d.phase, round: d.round, since: Date.now() }); if (d.feed) T.feed.push(...d.feed.map(x => ({ ...x, at: Date.now() }))); if (S.open && S.cur === a.id && S.view === 'labs') { sec('train'); if (!T.on) profile(); }  if (S.open && S.cur === a.id) flow.update(); if (S.cur === a.id && mod && !mod.ov && T.on) { mod.pose = 'write'; mod.face = 'grit'; mod.until = Date.now() + 9e4; } };
   upd(T); let miss = 0, r;
   try {
     if (!resume) { if (await flush(a) === false) throw new ApiErr(0, { say: 'บันทึก agent ไม่สำเร็จ จึงยังไม่เริ่มเทรน' }); r = await api('POST', `agents/${a.id}/train`, { depth: S.depth, goal: !!a.raw }, ctl.signal); T.run = a.running = r.id; upd(r); } else r = { status: 'running' };

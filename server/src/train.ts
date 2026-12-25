@@ -41,6 +41,24 @@ function view(s: State, status: string, epochs: any[], extra = {}) {
   return { status, at: AT[s.phase], msg: m[s.phase], phase: s.phase, round: Math.min(s.e, s.E), rounds: s.E, epochs, ...extra };
 }
 
+// สิ่งที่ขั้นนี้ทำได้จริง เอาไว้ให้หน้าเว็บโชว์เป็นกิจกรรมสด · อ่านจากสถานะของ server เท่านั้น
+export type Event = { tag: string; text: string; sub?: string; score?: string };
+const snap = (s: State, epochs: number) => ({ phase: s.phase, made: s.made.length, a0: [...s.a0], s0: [...s.s0], cur: [...s.cur], pairs: [...s.pairs], epochs });
+function feedOf(s: State, was: ReturnType<typeof snap>, epochs: any[]): Event[] {
+  const out: Event[] = [], cut = (v: unknown) => str(v, 220), tr = s.items.filter((x) => x.set === 'train'), te = s.items.filter((x) => x.set === 'test');
+  const fresh = <T>(now: (T | null)[], old: (T | null)[], fn: (v: T, i: number) => void) => now.forEach((v, i) => { if (v != null && old[i] == null) fn(v, i); });
+  const pair = (items: Item[], tag: string) => fresh(s.pairs, was.pairs, (p, i) => out.push({ tag, text: cut(items[i].q), sub: cut(p.why), score: `${p.old ?? '-'} → ${p.new ?? '-'}` }));
+  if (was.phase === 'exam') for (const x of s.made.slice(was.made)) out.push({ tag: 'ออกข้อสอบ', text: cut(x.q) });
+  else if (was.phase === 'answer') fresh(s.a0, was.a0, (v, i) => out.push({ tag: 'ตอบก่อนเรียน', text: cut(s.items[i].q), sub: cut(v || '(ไม่ตอบ)') }));
+  else if (was.phase === 'judge') fresh(s.s0, was.s0, (v, i) => out.push({ tag: 'ตรวจ', text: cut(s.items[i].q), sub: cut(v.why), score: v.score == null ? '-' : `${v.score}/10` }));
+  else if (was.phase === 'learn') { if (s.phase === 'try') for (const x of s.cand) out.push({ tag: 'บทเรียนใหม่', text: cut(x) }); }
+  else if (was.phase === 'try' || was.phase === 'tryTest') { const items = was.phase === 'try' ? tr : te; fresh(s.cur, was.cur, (v, i) => out.push({ tag: was.phase === 'try' ? 'ตอบใหม่' : 'สอบจริง', text: cut(items[i].q), sub: cut(v || '(ไม่ตอบ)') })); }
+  else if (was.phase === 'duel') pair(tr, 'เทียบคำตอบ');
+  else if (was.phase === 'duelTest') pair(te, 'เทียบข้อสอบจริง');
+  for (const e of epochs.slice(was.epochs)) out.push({ tag: 'สรุป', text: e.n === 0 ? `คะแนนก่อนเรียน ${e.score}/100` : `รอบ ${e.n} ได้ ${e.score}/100 ${e.keep ? 'ใช้บทเรียนนี้' : 'ยังไม่ดีกว่าเดิม'}` });
+  return out;
+}
+
 export async function step(db: Pool, env: Env, u: User, id: string, run: string) {
   await agent(db, u.id, id);
   const got = await db.query("update qs_train_runs set lease_until = now() + interval '75 seconds' where id = $1 and agent_id = $2 and status = 'running' and (lease_until is null or lease_until < now()) returning state, epochs, calls", [run, id]);
@@ -73,6 +91,7 @@ export async function step(db: Pool, env: Env, u: User, id: string, run: string)
   };
   const blank = (n: number) => Array(n).fill(null), valid = (l: (Pair | null)[], items: Item[]) => l.map((p, i) => ({ kind: items[i].kind, ...p! })).filter((x): x is { kind: string; old: number; new: number; why: string } => x.old != null && x.new != null);
   let result: any = null;
+  const was = snap(s, epochs.length);
 
   if (s.phase === 'exam') {
     const cs = B.chunks, stride = Math.max(1, Math.ceil(cs.length / 16)), sam = cs.filter((_, i) => i % stride === s.tries % stride).slice(0, 16).map((c, i) => `[${i + 1}] ${c.text}`).join('\n\n');
@@ -120,13 +139,14 @@ export async function step(db: Pool, env: Env, u: User, id: string, run: string)
     if (drop) { after = before; res = te.map((x) => out(x, s.a0[x.id], s.s0[x.id])); }
     result = { before, after, drop, same, wtl, test: te.length, exam: [...res, ...(drop ? tr.map((x) => out(x, s.a0[x.id], s.s0[x.id])) : tr.map((x, i) => out(x, s.bans[i], s.bres[i])))] };
   }
+  const feed = feedOf(s, was, epochs);
   if (s.bad >= 3) fatal ||= 'เชื่อมต่อ Claude ไม่สำเร็จหลายครั้ง หยุดไว้ก่อน ของเดิมไม่ถูกเปลี่ยน';
-  if (fatal) { await db.query("update qs_train_runs set status = 'failed', error = $2, epochs = $3, calls = $4, state = '{}', lease_until = null, ended_at = now() where id = $1 and status = 'running'", [run, fatal, JSON.stringify(epochs), calls]); return { ...view(s, 'failed', epochs), msg: fatal }; }
-  if (!result) { const w = await db.query("update qs_train_runs set state = $2, epochs = $3, calls = $4, lease_until = null where id = $1 and status = 'running'", [run, JSON.stringify(s), JSON.stringify(epochs), calls]); return w.rowCount ? view(s, 'running', epochs) : { status: 'stopped', at: AT[s.phase], msg: 'หยุดแล้ว', epochs }; }
+  if (fatal) { await db.query("update qs_train_runs set status = 'failed', error = $2, epochs = $3, calls = $4, state = '{}', lease_until = null, ended_at = now() where id = $1 and status = 'running'", [run, fatal, JSON.stringify(epochs), calls]); return { ...view(s, 'failed', epochs), msg: fatal, feed }; }
+  if (!result) { const w = await db.query("update qs_train_runs set state = $2, epochs = $3, calls = $4, lease_until = null where id = $1 and status = 'running'", [run, JSON.stringify(s), JSON.stringify(epochs), calls]); return w.rowCount ? view(s, 'running', epochs, { feed }) : { status: 'stopped', at: AT[s.phase], msg: 'หยุดแล้ว', epochs }; }
   return tx(db, async (c) => {
     const w = await c.query("update qs_train_runs set status = 'done', before = $2, after = $3, result = $4, epochs = $5, calls = $6, state = '{}', lease_until = null, ended_at = now() where id = $1 and status = 'running'", [run, result.before, result.after, JSON.stringify(result), JSON.stringify(epochs), calls]);
     if (!w.rowCount) return { status: 'stopped', at: 5, msg: 'หยุดแล้ว', epochs };
     if (!result.same && !result.drop) await c.query('update qs_agents set lessons = $2, ver = ver + 1, updated_at = now() where id = $1', [id, JSON.stringify(s.best)]);
-    return { status: 'done', at: 6, epochs, improved: !result.same && !result.drop, before: result.before, after: result.after, agent: await agent(c, u.id, id), msg: result.same ? 'จบแล้ว ยังไม่มีคำสอนใหม่ที่ดีกว่าเดิมชัดเจน จึงใช้ของเดิมต่อ' : result.drop ? 'จบแล้ว คำสอนใหม่ไม่ได้ช่วยกับข้อที่ไม่เคยเห็น จึงกลับไปใช้ของเดิม' : 'เทรนเสร็จแล้ว ใช้คำสอนใหม่ 🎉' };
+    return { status: 'done', at: 6, epochs, feed, improved: !result.same && !result.drop, before: result.before, after: result.after, agent: await agent(c, u.id, id), msg: result.same ? 'จบแล้ว ยังไม่มีคำสอนใหม่ที่ดีกว่าเดิมชัดเจน จึงใช้ของเดิมต่อ' : result.drop ? 'จบแล้ว คำสอนใหม่ไม่ได้ช่วยกับข้อที่ไม่เคยเห็น จึงกลับไปใช้ของเดิม' : 'เทรนเสร็จแล้ว ใช้คำสอนใหม่ 🎉' };
   });
 }
