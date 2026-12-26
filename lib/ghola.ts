@@ -15,7 +15,8 @@ export const reply = (b: unknown, status = 200) => NextResponse.json(b, { status
 // ข้อผิดพลาดที่ตั้งใจได้ status และข้อความไทย · ที่ไม่คาดคิดไม่หลุดรายละเอียด
 export async function safe(f: () => Promise<Response>) { try { return await f(); } catch (x: any) { if (typeof x?.status === 'number' && x.code) return reply({ error: x.code, say: x.message }, x.status); console.error('[ghola]', x?.message ?? x); return reply({ error: 'server', say: 'ระบบขัดข้อง ลองใหม่อีกครั้ง' }, 500); } }
 export async function fromSelf(req: Request) { if (!(await sameOrigin(req))) throw new Err(403, 'origin', 'คำขอไม่ได้มาจากเว็บนี้'); }
-export async function gholaUser() { const u = await userBy(gholaDb(), (await cookies()).get(GHOLA)?.value); if (!u) throw new Err(401, 'signin', 'เข้าสู่ระบบก่อน'); return u; }
+export const gholaMe = async () => userBy(gholaDb(), (await cookies()).get(GHOLA)?.value);
+export async function gholaUser() { const u = await gholaMe(); if (!u) throw new Err(401, 'signin', 'เข้าสู่ระบบก่อน'); return u; }
 export async function gholaIn(id: string) { const t = await openSession(gholaDb(), id, (await headers()).get('user-agent') ?? ''); (await cookies()).set(GHOLA, t, { httpOnly: true, secure: e.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: DAYS * 86400 }); }
 export async function gholaOut() { const c = await cookies(), t = c.get(GHOLA)?.value; if (t) await closeSession(gholaDb(), t); c.delete(GHOLA); }
 export const gholaSite = (req: Request) => (e.GHOLA_URL ?? (e.VERCEL_ENV === 'production' && e.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + e.VERCEL_PROJECT_PRODUCTION_URL : new URL(req.url).origin)).replace(/\/+$/, '');

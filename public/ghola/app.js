@@ -564,7 +564,7 @@ $('#keyDlg').addEventListener('cancel', e => e.preventDefault()); // กัน�
 async function boot() {
   setBg(LS.get('bg') === 'black' ? 'black' : 'white'); $$('.logo').forEach(c => AG.tile(c.getContext('2d'), LOGO, 'smile')); const h0 = location.hash, v = h0.slice(1); if (['collection', 'library', 'community', 'account'].includes(v)) S.view = v;
   try { take(await api('GET', 'boot')); } catch (e) { if (e.code === 'signin') { S.guest = true; S.sample = S.web = true; S.sets = []; S.profile = { idle: 0 }; } else { $('#start').innerHTML = `<p class="warn" role="alert">${esc(aiErr(e))}</p><div><button class="go" id="again">ลองใหม่</button></div>`; $('#again').onclick = () => { $('#start').innerHTML = '<p class="mut">กำลังเปิด…</p>'; boot(); }; return; } }
-  S.draft = fresh(); S.know[S.draft.id] = []; $('#start').hidden = true; $('#app').hidden = false; S.open = true; render(); idleReset(); subLib(); const ge = new URLSearchParams(location.search).get('err'); if (ge) { history.replaceState(null, '', '/' + location.hash); if (S.guest) signIn('', false, GERR[ge] || 'เข้าด้วย Google ไม่สำเร็จ ลองใหม่'); } byLink(h0);
+  S.draft = fresh(); S.know[S.draft.id] = []; $('#start').hidden = true; $('#app').hidden = false; S.open = true; render(); idleReset(); subLib(); const ge = new URLSearchParams(location.search).get('err'); if (ge) { history.replaceState(null, '', location.pathname + location.hash); if (S.guest) signIn('', false, GERR[ge] || 'เข้าด้วย Google ไม่สำเร็จ ลองใหม่'); } byLink(h0);
   const run = S.agents.find(a => a.running); if (run && S.view === 'labs') { S.cur = run.id; render(); if (S.sample) train(run.running); }
 }
 boot();

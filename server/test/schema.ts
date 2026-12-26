@@ -7,6 +7,6 @@ export async function install(root: pg.Pool, db: pg.Pool, times = 1) {
   const c = await root.connect();
   try {
     await c.query("select pg_advisory_lock(hashtext('ghola_test_schema'))");
-    for (let i = 0; i < times; i++) for (const f of ['001_core', '002_runtime_role']) await db.query(readFileSync(new URL(`../sql/${f}.sql`, import.meta.url), 'utf8'));
+    for (let i = 0; i < times; i++) for (const f of ['001_core', '002_runtime_role', '003_setup']) await db.query(readFileSync(new URL(`../sql/${f}.sql`, import.meta.url), 'utf8'));
   } finally { await c.query("select pg_advisory_unlock(hashtext('ghola_test_schema'))"); c.release(); }
 }

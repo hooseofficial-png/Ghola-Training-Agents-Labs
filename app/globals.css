@@ -1,0 +1,105 @@
+/* desktop is drawn smaller as a whole; phones keep full size so buttons stay easy to tap */
+@media (min-width: 820px) {
+  :root {
+    --zoom: 0.85;
+  }
+  body {
+    zoom: var(--zoom);
+  }
+}
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  color: #17171a;
+  font-family: var(--font-inter), var(--font-thai), system-ui, sans-serif;
+}
+/* agent cards */
+.card {
+  padding: 8px 8px 12px;
+  border: 1px solid #ececf0;
+  border-radius: 14px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.card:hover {
+  border-color: #d8d8e0;
+  box-shadow: 0 8px 24px rgba(23, 23, 26, 0.07);
+}
+
+a {
+  color: #17171a;
+}
+a:hover {
+  color: #5f49c4;
+}
+input::placeholder {
+  color: #74747d;
+  opacity: 1;
+}
+button,
+input {
+  font: inherit;
+}
+:focus-visible {
+  outline: 3px solid #5b5bff;
+  outline-offset: 2px;
+}
+
+@keyframes drift {
+  from {
+    transform: translateY(-7px);
+  }
+  to {
+    transform: translateY(7px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+
+/* Navigation: links on wide screens, a menu button below 820px */
+.nav-lead {
+  flex: 1 1 0;
+}
+.nav-links {
+  display: flex;
+  gap: 28px;
+}
+.nav-more {
+  display: none;
+}
+
+@media (max-width: 819px) {
+  .nav-lead {
+    flex: 0 0 auto;
+  }
+  .nav-links {
+    display: none;
+  }
+  .nav-more {
+    display: grid;
+  }
+}
+
+@media (max-width: 479px) {
+  .nav-word {
+    display: none;
+  }
+}
+
+.two-lines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}

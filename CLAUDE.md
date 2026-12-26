@@ -6,7 +6,7 @@
 - Agentic Training Labs: สร้างและสอน agent แล้วเก็บไว้รอให้แอปอื่นเรียกผ่าน Agent API
 - เป็นซอฟต์แวร์อิสระ มี repo เว็บ ฐานข้อมูล บัญชี credits และ API key ของ Claude เป็นของตัวเอง
 - แอปอื่น รวมถึง QUARK เป็นลูกค้าของ Agent API เหมือนกันหมด ห้ามอ่านฐาน ใช้ session หรือ import โค้ดข้ามแอป
-- ห้ามใช้ชื่อแอปอื่นหรือคำว่า Workspace ในหน้า อีเมล และโค้ดของ GHOLA (`server/test/boundary.test.ts` กันไว้)
+- ห้ามใช้ชื่อแอปอื่นหรือคำว่า Workspace ในหน้า อีเมล และโค้ดของ GHOLA (`server/test/boundary.test.ts` กันไว้) · ยกเว้นหน้าแรกและ `/start` ที่เจ้าของสั่งให้ใช้ (24 ธ.ค. 2026)
 
 ## กฎเหล็ก
 - ห้ามใช้ข้อมูลจำลองในโค้ดที่ขึ้นใช้งาน ตัวจำลองมีได้เฉพาะใน `server/test/`
@@ -20,11 +20,12 @@
 ## โครงไฟล์
 | ที่ | หน้าที่ |
 |---|---|
-| `app/route.ts` | หน้าเว็บ `/` |
+| `app/*/page.tsx` + `components/` | หน้าแรก บัญชี ขั้นเริ่มต้น `/start` และหน้าเมนู · `client.ts` เรียก API · `Agent.tsx` วาดตัวละครด้วย `engine.js` |
+| `app/labs/route.ts` | Lab ที่ `/labs` (หน้าจออยู่ใน `public/ghola/`) |
 | `app/api/ghola/` | ตัวรับ HTTP: บัญชี งานใน Lab และ `v1/agent` |
 | `lib/ghola.ts` | ฐานข้อมูล cookie และค่าจาก env |
 | `public/ghola/` | `app.js` หน้าจอ · `engine.js` ตัวละครและตัวค้น · `data.js` กติกาและ Prompt · `embed.js` ฝังในเว็บอื่น |
-| `server/src/` | `api` เส้นทาง · `store` SQL · `account` บัญชี · `train` เทรน · `claude` เรียกโมเดล · `ai` ราคาและปิดบังข้อมูล · `sandbox` กับ `net` โค้ดของเจ้าของ agent |
+| `server/src/` | `api` เส้นทาง · `store` SQL · `account` บัญชี · `setup` ข้อมูลเริ่มต้นของผู้ใช้ · `options` ตัวเลือกที่หน้าเว็บกับ server ใช้ร่วมกัน · `train` เทรน · `claude` เรียกโมเดล · `ai` ราคาและปิดบังข้อมูล · `sandbox` กับ `net` โค้ดของเจ้าของ agent |
 | `server/sql/` | โครงสร้างฐานข้อมูล ตารางขึ้นต้น `qs_` |
 
 `/api/ghola/v1/agent`, `/ghola/embed.js` และ key แบบ `hoose_ag_` กับ `hoose_pk_` เป็นสัญญากับแอปอื่น ห้ามเปลี่ยนโดยไม่ออกเวอร์ชันใหม่
