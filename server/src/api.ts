@@ -1,7 +1,7 @@
 // API ของ GHOLA ทั้งหมด (ตัวรับ HTTP อยู่ที่ app/api/ghola) · ไม่ผูกกับ Next จึงทดสอบกับ Postgres จริงได้ตรง ๆ
 import { randomBytes, createHash } from 'node:crypto';
 import { AG } from '../../public/ghola/engine.js';
-import { norm, buildPrompt, clean, hide, str, meta, WORK, SITS, PEOPLE, GROUPS, HATS, OUTFITS, TOOLS, EXTRAS, AXES, COLORS, SKILLS, MODSK, SETMAX } from './core.ts';
+import { norm, buildPrompt, clean, hide, str, meta, WORK, SITS, PEOPLE, GROUPS, HATS, OUTFITS, TOOLS, EXTRAS, AXES, COLORS, SKILLS, MODSK, SETMAX, INTAKE } from './core.ts';
 import { claude, S, L, O, HTTP, SAY, type Job } from './claude.ts';
 import { Err, tx, agent, agents, saveAgent, sets, rowsOf, brain, allScopes, ms, type Pool, type Row, type User } from './store.ts';
 import { start, step, stop } from './train.ts';
@@ -101,7 +101,7 @@ async function delKey({ db, u, p }: C) { // ครั้งแรก = ยกเ
 async function pubAgent({ db, u, p, b }: C) {
   const a = await agent(db, u.id, id(p[1])), desc = str(b.desc, 600);
   // ไม่ส่งไฟล์ ชุดข้อมูล ข้อสอบ วิธีคิด หรือ key ออกไป
-  const { id: _i, keys, sets: _s, brief, at, train, voice, ver, running, mine, ...s } = a as any, spec = { ...s, desc: hide(desc), role: hide(a.role), rules: hide(a.rules), tag: hide(a.tag), voice: '', train: { lessons: b.lessons === true ? train.lessons.map((x: string) => hide(x)) : [] } };
+  const { id: _i, keys, sets: _s, brief, at, train, voice, ver, running, mine, raw: _r, intake: _n, ...s } = a as any, spec = { ...s, desc: hide(desc), role: hide(a.role), rules: hide(a.rules), tag: hide(a.tag), voice: '', train: { lessons: b.lessons === true ? train.lessons.map((x: string) => hide(x)) : [] } };
   return tx(db, async (c) => { if (Number((await c.query('select count(*) n from qs_public_agents where account_id = $1 and agent_id <> $2', [u.id, a.id])).rows[0].n) >= 20) throw new Err(409, 'limit', 'แบ่งปันได้สูงสุด 20 ตัวต่อบัญชี');
     await c.query('insert into qs_public_agents (id, agent_id, account_id, spec, score) values ($1,$1,$2,$3,$4) on conflict (id) do update set spec = excluded.spec, score = excluded.score, published_at = now()', [a.id, u.id, JSON.stringify(spec), train.runs[0]?.after ?? null]); return ok({ ok: true }); });
 }
@@ -154,6 +154,12 @@ const gate = async (c: C) => { const why = await canAi(c.db, c.env, c.u.plan); i
 const AI: Record<string, (c: C) => Promise<Res>> = {
   async design(c) { const idea = need(c.b.idea, 1500, 'สิ่งที่อยากได้'), a = norm(c.b.agent), cur = Object.fromEntries(keysOf((DESIGN as any).properties).map((k) => [k, a[k]])); const r = await ask(c, 'qs_write', `คุณ${c.b.draft ? 'ออกแบบ' : 'ปรับ'} AI agent ตัวละคร pixel หนึ่งตัวตามความต้องการใน <idea> ภาษาไทย${c.b.draft ? '' : ' ค่าที่ไม่เกี่ยวกับคำขอให้ส่งค่าเดิมจาก <current>'} สีเลือกจาก ${COLORS.join(' ')} ให้สามสีต่างกันชัด ${DATA}`, `<current>${JSON.stringify(cur)}</current>\n<idea>${idea}</idea>`, DESIGN), d = r.data; if (d.kind === 'agent') { d.skills = d.skills.filter((k: string) => !MODSK.includes(k)); if (!d.skills.length) d.skills = ['chat']; } return ok({ d }); }, // ฟังก์ชันบนจอมีเฉพาะ Mod
   async role(c) { if (!Object.hasOwn(ROLE, c.b.mode)) throw new Err(400, 'mode', 'ไม่รู้จักคำสั่งนี้'); const k = c.b.mode === 'rules' ? 'rules' : 'role', t = `ชื่อ: ${str(c.b.name, 40)}\nหน้าที่: ${str(c.b.role, 1500)}\nข้อห้าม: ${str(c.b.rules, 1500)}`; if (!str(c.b.name, 40).trim() && !str(c.b.role, 1500).trim()) throw new Err(400, 'empty', 'ใส่ชื่อหรือหน้าที่คร่าว ๆ ก่อน'); const r = await ask(c, 'qs_write', `${ROLE[c.b.mode]} ตอบภาษาไทย ${DATA}`, `<agent>\n${t}\n</agent>`, O({ [k]: S() })); return ok({ d: r.data }); },
+  async intake(c) { // ปรับคำถาม 5 ข้อและตัวเลือกให้ตรงกับงานที่ผู้ใช้บอกมา
+    const idea = need(c.b.idea, 500, 'สิ่งที่อยากได้'), Q = O({ q: S('คำถามสั้น ๆ 1 ประโยค'), opts: L(S(), 'ตัวเลือกตอบสั้น ๆ 3 ข้อ') });
+    const r = await ask(c, 'qs_write', `ผู้ใช้อยากสร้าง AI agent ตามข้อความใน <idea> สรุปความเข้าใจ 1 ประโยค แล้วเขียนคำถาม 5 ข้อที่เจาะจงกับงานนี้ พร้อมตัวเลือกตอบข้อละ 3: who = ทำงานให้ใคร, out = ผลลัพธ์แบบไหน, tone = น้ำเสียง, ban = ข้อห้าม, name = ชื่อ agent (ตัวเลือกคือชื่อ) ตอบภาษาไทย ${DATA}`, `<idea>${idea}</idea>`, O({ sum: S('สรุปว่าเข้าใจว่าอย่างไร'), questions: O(Object.fromEntries(Object.keys(INTAKE).map((k) => [k, Q]))) }));
+    const questions = Object.fromEntries(Object.entries(INTAKE).map(([k, d]: [string, any]) => { const x: any = r.data?.questions?.[k], opts = (Array.isArray(x?.opts) ? x.opts : []).map((o: unknown) => str(o, 40).trim()).filter(Boolean).slice(0, 3); return [k, { q: str(x?.q, 160).trim() || d.q, opts: opts.length ? opts : d.opts }]; }));
+    return ok({ sum: str(r.data?.sum, 300), questions });
+  },
   async chat(c) {
     const q = need(c.b.q, 4000, 'ข้อความ'), a = await agent(c.db, c.u.id, id(c.b.agent)), old = (Array.isArray(c.b.old) ? c.b.old : []).slice(-8).map((m: any) => (m?.me ? 'ผู้ใช้: ' : 'คุณ: ') + str(m?.t, 2000)).join('\n'), base = { input: q, know: a.policy.read, run: a.policy.run, tail: old ? `\n\n<history>\n${old}\n</history>` : '' };
     if (a.kind === 'agent') { const r = await perform(c, a, { ...base, note: 'ตอบเป็นข้อความธรรมดา ไม่ใช้ markdown' }); return ok({ text: r.say, used: r.used }); }
@@ -191,7 +197,7 @@ const R: [string, RegExp, (c: C) => Promise<Res>][] = [
   ['POST', /^agents\/[^/]+\/keys$/, addKey], ['DELETE', /^agents\/[^/]+\/keys\/[^/]+$/, delKey],
   ['PUT', /^agents\/[^/]+\/active$/, setActive], ['POST', /^agents\/[^/]+\/codes$/, putCode], ['DELETE', /^agents\/[^/]+\/codes\/[^/]+$/, delCode], ['POST', /^agents\/[^/]+\/codes\/[^/]+$/, tryCode],
   ['PUT', /^agents\/[^/]+\/public$/, pubAgent], ['DELETE', /^agents\/[^/]+\/public$/, unpubAgent],
-  ['POST', /^agents\/[^/]+\/train$/, async (c) => { await gate(c); return ok(await start(c.db, c.u, id(c.p[1]), String(c.b.depth)), 201); }],
+  ['POST', /^agents\/[^/]+\/train$/, async (c) => { await gate(c); return ok(await start(c.db, c.u, id(c.p[1]), String(c.b.depth), c.b.goal === true), 201); }],
   ['POST', /^agents\/[^/]+\/train\/[^/]+$/, async (c) => { await gate(c); return ok(await step(c.db, c.env, c.u, id(c.p[1]), id(c.p[3], UUID))); }],
   ['DELETE', /^agents\/[^/]+\/train\/[^/]+$/, async (c) => ok(await stop(c.db, c.u, id(c.p[1]), id(c.p[3], UUID)))],
   ['GET', /^sets\/[^/]+$/, getRows], ['PUT', /^sets\/[^/]+$/, putSet], ['DELETE', /^sets\/[^/]+$/, delSet], ['PUT', /^sets\/[^/]+\/public$/, pubSet], ['DELETE', /^sets\/[^/]+\/public$/, unpubSet],

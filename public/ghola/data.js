@@ -54,6 +54,8 @@ function norm(a, E = AG) {
     sets: (Array.isArray(a.sets) ? a.sets : []).filter(x => typeof x === 'string' && /^[\w-]{3,40}$/.test(x)).slice(0, 6),
     brief: a.brief?.sum ? { sum: str(a.brief.sum, 500), good: (Array.isArray(a.brief.good) ? a.brief.good : []).map(x => str(x, 200)).filter(Boolean).slice(0, 5), fit: (Array.isArray(a.brief.fit) ? a.brief.fit : []).map(x => ({ p: str(x?.p, 120), why: str(x?.why, 240) })).filter(x => x.p).slice(0, 5), not: (Array.isArray(a.brief.not) ? a.brief.not : []).map(x => str(x, 120)).filter(Boolean).slice(0, 4) } : null,
     from: a.from ? { by: str(a.from.by, 40), name: str(a.from.name, 40) } : null, at: Number(a.at) || Date.now(),
+    // raw = ยังสร้างไม่เสร็จ (ยังไม่เปิดเผยหน้าตา) · intake = คำตอบตอนถามตอบ
+    raw: a.raw === true, intake: a.intake?.idea ? { idea: str(a.intake.idea, 500), ...Object.fromEntries(['who', 'out', 'tone', 'ban'].map(k => [k, str(a.intake[k], 300)])) } : null,
   };
 }
 function buildPrompt(a, lessons = a.train.lessons) {
@@ -161,4 +163,14 @@ const rowChunks = (name, rows) => { const qa = kindOf(rows) === 'qa'; return row
 const rowExam = rows => { const qa = kindOf(rows) === 'qa', by = {}, out = []; rows.forEach((r, i) => { if (r[1] && r[2] && held(i)) (by[qa ? '' : r[1]] ||= []).push(r); }); const g = Object.values(by); for (let k = 0; out.length < 6 && g.some(x => x[k]); k++) for (const x of g) if (x[k] && out.length < 6) out.push(x[k]); const ls = tally(rows).slice(0, 30).map(x => x[0]).join(', '); return out.map(r => ({ q: qa ? r[0] : `จัดข้อความนี้เข้าหมวดเดียวจาก (${ls}): ${r[0]}`, ideal: qa ? r[1] : `ต้องตอบหมวด "${r[1]}"`, scene: '', kind: 'owner' })); };
 const mineQ = mine => String(mine || '').split('\n').map(l => l.split('=>').map(x => x.trim())).filter(x => x[0] && x[1]).slice(0, 20).map(([q, ideal]) => ({ q: str(q, 600), ideal: str(ideal, 900), scene: '', kind: 'owner' }));
 
-export { SKILLS, WORK, MODSK, KINDS, PEOPLE, EXTRAS, SCOPES, scopeName, SITS, AXES, HATS, OUTFITS, TOOLS, COLORS, POLICY, GROUPS, ON, BLANK, beh, str, pick, hex, newId, norm, buildPrompt, hide, clean, chunk, slug, config, agentJson, modJs, demoHtml, jsonl, zip, clientJs, held, SETMAX, tally, kindOf, meta, rowChunks, rowExam, mineQ };
+/* คำถามตอนสร้าง agent ใหม่ · ใช้คำถามชุดนี้เมื่อ AI ปรับคำถามให้ไม่ได้ */
+const INTAKE = {
+  who: { label: 'ทำงานให้', q: 'agent นี้ทำงานให้ใคร', opts: ['ทีมของฉัน', 'ลูกค้า', 'ฉันคนเดียว'] },
+  out: { label: 'ผลลัพธ์', q: 'อยากได้ผลลัพธ์แบบไหน', opts: ['ข้อสั้น ๆ', 'เอกสารเต็ม', 'ตาราง'] },
+  tone: { label: 'น้ำเสียง', q: 'ให้พูดแบบไหน', opts: ['เป็นกันเอง', 'สุภาพ', 'ตรงประเด็น'] },
+  ban: { label: 'ข้อห้าม', q: 'มีอะไรที่ห้ามทำ', opts: ['ห้ามเดา', 'ห้ามรับปากราคา', 'ถามก่อนส่งออก'] },
+  name: { label: 'ชื่อ', q: 'ตั้งชื่อว่าอะไรดี', opts: ['Nova', 'Piko', 'Momo'] },
+};
+const PASS = 80; // คะแนนขั้นต่ำกับข้อสอบที่ไม่เคยใช้ตอนเรียน
+
+export { INTAKE, PASS, SKILLS, WORK, MODSK, KINDS, PEOPLE, EXTRAS, SCOPES, scopeName, SITS, AXES, HATS, OUTFITS, TOOLS, COLORS, POLICY, GROUPS, ON, BLANK, beh, str, pick, hex, newId, norm, buildPrompt, hide, clean, chunk, slug, config, agentJson, modJs, demoHtml, jsonl, zip, clientJs, held, SETMAX, tally, kindOf, meta, rowChunks, rowExam, mineQ };

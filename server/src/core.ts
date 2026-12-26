@@ -5,4 +5,4 @@ export type Agent = { id: string; name: string; kind: 'agent' | 'mod'; person: s
 const X = D as any;
 export const norm: (a: any) => Agent = (a) => X.norm(a);
 export const buildPrompt: (a: Agent, lessons?: string[]) => string = X.buildPrompt;
-export const { chunk, rowChunks, rowExam, mineQ, meta, clean, hide, str, SCOPES, WORK, SKILLS, MODSK, SITS, PEOPLE, GROUPS, HATS, OUTFITS, TOOLS, EXTRAS, AXES, COLORS, SETMAX } = X;
+export const { chunk, rowChunks, rowExam, mineQ, meta, clean, hide, str, SCOPES, WORK, SKILLS, MODSK, SITS, PEOPLE, GROUPS, HATS, OUTFITS, TOOLS, EXTRAS, AXES, COLORS, SETMAX, INTAKE, PASS } = X;
